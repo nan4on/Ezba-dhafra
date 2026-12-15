@@ -3,53 +3,52 @@ import { useStore } from "../core/store.js";
 import { runDiagnosisModel, preloadPalmModel, preloadCamelModel } from "../utils/diagnosis.js";
 import { Camera, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
 
-const sevTone = { low: "info", medium: "warn", high: "danger" };
-
 export function DiagnosisResult({ result }) {
   const { t } = useStore();
   const pct = Math.round((result.confidence || 0) * 100);
-  const healthy = !result.vetRequired && (result.concerns || []).length === 0;
+  const healthy = !result.unsure && !result.vetRequired && (result.concerns || []).length === 0;
+  const signs = t(result.signs || [], result.signsAr || result.signs || []);
   const rec = t(
     result.recommendation || "",
     result.recommendationAr || result.recommendation || ""
   );
   return html`<div class="card stack gap-12 fade-in">
     <div class="row gap-12" style=${{ alignItems: "center" }}>
-      <span class="avatar" style=${{ background: healthy ? "var(--palm)" : "var(--terracotta)", width: "44px", height: "44px" }}>
+      <span class="avatar" style=${{ background: healthy ? "var(--palm)" : result.unsure ? "var(--ink-soft)" : "var(--sadu)", width: "44px", height: "44px" }}>
         ${healthy ? html`<${Check} size=${22} />` : html`<${AlertTriangle} size=${22} />`}
       </span>
       <div class="grow">
-        <div class="muted" style=${{ fontSize: "12.5px" }}>${t("Diagnosis result", "نتيجة التشخيص")}</div>
-        <div style=${{ fontWeight: 800, fontSize: "20px", fontFamily: "var(--font-head)" }}>${result.condition}</div>
+        <div class="muted" style=${{ fontSize: "12.5px" }}>${t("Scan result", "نتيجة الفحص")}</div>
+        <div style=${{ fontWeight: 800, fontSize: "20px", fontFamily: "var(--font-head)" }}>${t(result.condition, result.conditionAr || result.condition)}</div>
       </div>
     </div>
 
-    <div class="stack gap-4">
+    ${result.confidence != null && html`<div class="stack gap-4">
       <div class="row between" style=${{ fontSize: "13px" }}>
         <span class="muted">${t("Confidence", "نسبة الثقة")}</span>
         <span style=${{ fontWeight: 700 }}>${pct}%</span>
       </div>
       <div class="conf-bar"><span style=${{ width: pct + "%" }}></span></div>
-    </div>
+    </div>`}
 
-    ${(result.concerns || []).length > 0 &&
-      html`<div class="stack gap-8">
-        <div class="muted" style=${{ fontSize: "13px", fontWeight: 600 }}>${t("Concerns", "ملاحظات")}</div>
-        ${result.concerns.map(
-          (c, i) => html`<div key=${i} class="row between" style=${{ padding: "8px 12px", background: "var(--surface-2)", borderRadius: "10px" }}>
-            <span style=${{ fontWeight: 600 }}>${c.name}</span>
-            <span class=${`badge ${sevTone[c.severity] || "info"}`}>${t(c.severity, c.severity)}</span>
-          </div>`
-        )}
+    ${(signs.length > 0 || result.cause) &&
+      html`<div class="stack gap-4">
+        <div class="muted" style=${{ fontSize: "13px" }}>${t("Seen in the photo", "ما يظهر في الصورة")}</div>
+        ${signs.length > 0 && html`<ul style=${{ margin: 0, paddingInlineStart: "20px", lineHeight: 1.6 }}>${signs.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul>`}
+        ${result.cause && html`<div>${t("Possible cause", "السبب المحتمل")}: <b>${t(result.cause, result.causeAr || result.cause)}</b></div>`}
       </div>`}
 
     <div style=${{ background: "var(--surface-2)", borderRadius: "10px", padding: "12px 14px" }}>
-      <div class="muted" style=${{ fontSize: "12.5px", marginBlockEnd: "2px" }}>${t("Recommendation", "التوصية")}</div>
+      <div class="muted" style=${{ fontSize: "13px", marginBlockEnd: "2px" }}>${t("Recommendation", "التوصية")}</div>
       <div>${rec}</div>
     </div>
 
     ${result.vetRequired &&
-      html`<div class="vet-banner"><${AlertTriangle} size=${18} /> ${t("Vet visit required", "زيارة بيطرية مطلوبة")}</div>`}
+      html`<div class="vet-banner"><${AlertTriangle} size=${18} /> ${t("Expert visit needed", "زيارة مختص مطلوبة")}</div>`}
+
+    ${!result.unsure && html`<div class="muted" style=${{ fontSize: "13px" }}>${result.checks === "both"
+      ? t("Checked twice: our trained model and an online photo check. Not a vet's diagnosis.", "فُحصت مرتين: نموذجنا المدرّب وفحص الصورة عبر الإنترنت. ليست تشخيصاً بيطرياً.")
+      : t("Our trained model only, so treat it as a hint. The online photo check wasn't available, try again in a minute.", "نموذجنا المدرّب فقط، فاعتبرها إشارة أولية. فحص الصورة عبر الإنترنت غير متاح، حاول بعد دقيقة.")}</div>`}
   </div>`;
 }
 
@@ -86,6 +85,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
       setResult(null);
       setSaved(false);
       setError(null);
+      onResult && onResult(null);
     };
     reader.readAsDataURL(file);
   }
@@ -97,7 +97,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
     try {
       const r = await runDiagnosisModel(image, type);
       setResult(r);
-      onResult && onResult(r, image);
+      onResult && onResult(r.unsure ? null : r, image);
     } catch (e) {
       const msg = e.message || "";
       const isModelMissing =
@@ -140,13 +140,15 @@ export function DiagnosisTool({ type, onSave, onResult }) {
       </button>
     </div>
 
+    <div class="muted" style=${{ fontSize: "13px" }}>${t("Photos are sent to an online AI service (Groq) for a second check.", "تُرسل الصور إلى خدمة ذكاء اصطناعي عبر الإنترنت (Groq) لفحص إضافي.")}</div>
+
     ${error && html`<div class="vet-banner" style=${{ background: "var(--danger-bg)", color: "var(--danger)" }}>
       <${AlertTriangle} size=${18} /> ${error}
     </div>`}
 
     ${result && html`<${DiagnosisResult} result=${result} />`}
 
-    ${result && onSave &&
+    ${result && !result.unsure && onSave &&
       html`<button class="btn btn-accent" disabled=${saved} onClick=${() => { onSave(result); setSaved(true); }}>
         <${FileText} size=${16} /> ${saved ? t("Saved to health log ✓", "حُفظ في السجل ✓") : t("Save to health log", "حفظ في السجل الصحي")}
       </button>`}

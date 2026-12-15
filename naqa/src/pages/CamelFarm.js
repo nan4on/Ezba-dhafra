@@ -284,7 +284,7 @@ function CamelProfile({ camel, onBack }) {
         html`<div class="stack" style=${{ marginBlockStart: "12px" }}>
           <div class="muted" style=${{ fontWeight: 600, fontSize: "13px" }}>${t("Diagnosis history", "سجل التشخيص")}</div>
           ${camel.healthLog.map((e) => html`<div key=${e.id} class="row between" style=${{ padding: "8px 0", borderBlockEnd: "1px solid var(--line)" }}>
-            <span class="row gap-8">${e.vetRequired ? html`<${AlertTriangle} size=${15} style=${{ color: "var(--danger)" }} />` : null}<span style=${{ fontWeight: 600 }}>${e.condition}</span> <span class="muted">${Math.round((e.confidence || 0) * 100)}%</span></span>
+            <span class="row gap-8">${e.vetRequired ? html`<${AlertTriangle} size=${15} style=${{ color: "var(--danger)" }} />` : null}<span style=${{ fontWeight: 600 }}>${e.condition}</span> ${e.confidence != null && html`<span class="muted">${Math.round(e.confidence * 100)}%</span>`}</span>
             <span class="muted">${formatDate(e.date)}</span>
           </div>`)}
         </div>`}

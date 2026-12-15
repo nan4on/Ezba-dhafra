@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v6';
+const CACHE = 'naqa-v7';
 
 // Pre-cache the full app shell on install.
 // Uses Promise.allSettled so one slow/missing file never blocks the SW.
@@ -67,6 +67,7 @@ const SHELL = [
   '/src/utils/helpers.js',
   '/src/utils/palmModel.js',
   '/src/utils/passport.js',
+  '/src/utils/photoCheck.js',
   '/src/utils/qrgen.js',
   '/src/utils/seed.js',
   '/src/utils/summary.js',

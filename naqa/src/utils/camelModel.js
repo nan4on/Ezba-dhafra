@@ -106,13 +106,17 @@ function dataUrlToImage(url) {
   });
 }
 
-// Draw the image to a 224x224 canvas and produce a Float32 NCHW tensor in [0,1].
+// Scale the short side to 224 and take the centre square, the way YOLOv8
+// classification prepares photos, so the animal is never squashed. Then produce
+// a Float32 NCHW tensor in [0,1].
 function imageToTensor(ort, imgEl) {
   const canvas = document.createElement("canvas");
   canvas.width = IMG_SIZE;
   canvas.height = IMG_SIZE;
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(imgEl, 0, 0, IMG_SIZE, IMG_SIZE);
+  const side = Math.min(imgEl.width, imgEl.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(imgEl, (imgEl.width - side) / 2, (imgEl.height - side) / 2, side, side, 0, 0, IMG_SIZE, IMG_SIZE);
   const { data } = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE); // RGBA, HWC
 
   const size = IMG_SIZE * IMG_SIZE;
