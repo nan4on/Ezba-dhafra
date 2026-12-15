@@ -15,10 +15,14 @@ const COAT = {
 export function CamelArt({ breed, ...rest }) {
   const [coat, far] = COAT[breed] || COAT.Other;
   return html`<svg viewBox="0 0 200 160" aria-hidden="true" ...${rest}>
-    <path fill="none" stroke=${far} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" d="M52 92 46 118 50 153M126 90 132 118 129 153" />
+    <g fill="none" stroke=${far} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+      <path class="leg leg-2" d="M52 92 46 118 50 153" /><path class="leg leg-1" d="M126 90 132 118 129 153" />
+    </g>
     <path fill=${coat} d="M27 78C28 62 44 57 58 55 70 53 76 27 92 27s21 25 33 31c10 4 18 0 22-11 4-12 5-22 12-28 5-5 12-6 19-3l13 6c5 2 5 9-1 10l-14 1c-6 1-7 5-9 12-4 17-11 38-28 46-12 6-28 8-42 8-20 0-38 0-52-6-11-4-18-8-18-15Z" />
     <path fill=${coat} d="m160 20-5-9 11 5z" />
-    <path fill="none" stroke=${coat} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" d="M40 88 34 118 38 153M114 92 118 120 115 153" />
+    <g fill="none" stroke=${coat} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+      <path class="leg leg-1" d="M40 88 34 118 38 153" /><path class="leg leg-2" d="M114 92 118 120 115 153" />
+    </g>
     <path fill="none" stroke=${coat} strokeWidth="4" strokeLinecap="round" d="M28 74c-7 8-8 18-7 30" />
     <path fill="#d3134a" d="M60 57c10-3 17-32 32-32 16 0 20 26 33 33l-4 26c-18 7-42 7-58 1z" />
     <path fill="none" stroke="#fff" strokeWidth="5" strokeDasharray="6 5" d="M62 70c20 7 42 7 61 0" />
@@ -45,4 +49,14 @@ export function EntityArt({ type, entity, ...rest }) {
   return type === "camel"
     ? html`<${CamelArt} breed=${entity.breed} ...${rest} />`
     : html`<${PalmArt} healthy=${entity.status === "healthy"} ...${rest} />`;
+}
+
+// Liwa dunes, stretched to fill their parent. Shared by the start page and home.
+export function Dunes() {
+  return html`<svg class="dunes" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--dune-1)" d="M0 372C150 300 260 330 400 366S720 300 1000 350V600H0Z" />
+    <path fill="var(--dune-2)" d="M0 452C180 480 330 380 520 420S820 480 1000 410V600H0Z" />
+    <path fill="var(--dune-3)" opacity=".55" d="M520 420C640 440 700 520 1000 500V410C860 470 640 450 520 420Z" />
+    <path fill="var(--dune-3)" d="M0 548C260 500 460 590 700 552S920 530 1000 540V600H0Z" />
+  </svg>`;
 }

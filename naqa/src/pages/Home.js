@@ -8,7 +8,7 @@ import { farmHealthScore } from "../utils/health.js";
 import { calendarEvents } from "../utils/calendar.js";
 import { getAdvisory, describeCode } from "../utils/weather.js";
 import { todayISO, daysBetween } from "../utils/helpers.js";
-import { EntityArt } from "../components/Art.js";
+import { Dunes, EntityArt } from "../components/Art.js";
 import { JobChip, JobForm } from "../components/Jobs.js";
 import { TopBar } from "../components/Nav.js";
 import { Scan, Clock } from "../components/Icons.js";
@@ -19,15 +19,6 @@ const PALM_SPOTS = [{ x: 71, y: 39, s: 15 }, { x: 13, y: 31, s: 17 }, { x: 88, y
 const GROUPS_SHOWN = 6;
 
 const nameOf = (type, e) => (type === "camel" ? e.name : e.code);
-
-function Dunes() {
-  return html`<svg class="dunes" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="var(--dune-1)" d="M0 372C150 300 260 330 400 366S720 300 1000 350V600H0Z" />
-    <path fill="var(--dune-2)" d="M0 452C180 480 330 380 520 420S820 480 1000 410V600H0Z" />
-    <path fill="var(--dune-3)" opacity=".55" d="M520 420C640 440 700 520 1000 500V410C860 470 640 450 520 420Z" />
-    <path fill="var(--dune-3)" d="M0 548C260 500 460 590 700 552S920 530 1000 540V600H0Z" />
-  </svg>`;
-}
 
 function Standing({ type, entity, spot, left, onOpen }) {
   const { t } = useStore();
@@ -61,7 +52,7 @@ function Upcoming({ onGoTo }) {
   </section>`;
 }
 
-export function HomePage({ weather, onGoTo, onGo, onAdd, onSOS }) {
+export function HomePage({ weather, onGoTo, onGo, onAdd, onSOS, onBrand }) {
   const { t, camels, palms, dailyCare, online } = useStore();
   const { open, done, complete, undo } = useJobs();
   const [form, setForm] = useState(null);
@@ -106,7 +97,7 @@ export function HomePage({ weather, onGoTo, onGo, onAdd, onSOS }) {
   return html`<div>
     <section class="scene">
       <${Dunes} />
-      <${TopBar} onSOS=${onSOS} />
+      <${TopBar} onSOS=${onSOS} onBrand=${onBrand} />
       <div class="scene-text">
         <h1 class="h1">${heading}</h1>
         <p>${weatherLine}${adv && adv.tone === "ok" ? " " + t("Good weather for outside work.", "طقس مناسب للعمل في الخارج.") : ""}</p>

@@ -21,11 +21,11 @@ export function Nav({ active, onGo }) {
   </nav>`;
 }
 
-// Brand, language switch and SOS. Sits on top of every page.
-export function TopBar({ onSOS }) {
+// Brand (replays the start page), language switch and SOS. On top of every page.
+export function TopBar({ onSOS, onBrand }) {
   const { t, lang, setLang } = useStore();
   return html`<div class="topbar no-print">
-    <span class="topbar-brand">${t("NAQA", "ناقة")}</span>
+    <button class="topbar-brand" aria-label=${t("NAQA, show the start page", "ناقة، عرض صفحة البداية")} onClick=${onBrand}>${t("NAQA", "ناقة")}</button>
     <span class="row gap-8">
       <button class="pill" onClick=${() => setLang(lang === "ar" ? "en" : "ar")}>${lang === "ar" ? "English" : "العربية"}</button>
       <button class="pill pill-sos" aria-label=${t("Emergency contacts", "أرقام الطوارئ")} onClick=${onSOS}>SOS</button>
