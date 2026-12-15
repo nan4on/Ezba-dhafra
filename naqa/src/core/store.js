@@ -8,6 +8,8 @@ import { todayISO, uid } from "../utils/helpers.js";
 
 const StoreContext = createContext(null);
 
+// The app used to be called NAQA. Storage keys keep the "naqa" prefix so farms
+// people already saved still load.
 export function StoreProvider({ children }) {
   const [camels, setCamels] = useLocalStorage("naqa.camels", SEED.camels);
   const [palms, setPalms] = useLocalStorage("naqa.palms", SEED.palms);

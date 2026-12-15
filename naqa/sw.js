@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v11';
+const CACHE = 'naqa-v12';
 
 // Camel model + its runtime (~17 MB). They rarely change, so they live in their
 // own cache and an app update only has to download the small files below.
@@ -177,7 +177,7 @@ async function cacheFirst(request) {
     }
     return response;
   } catch {
-    return new Response('NAQA is offline and this resource is not cached.', {
+    return new Response('Ezba is offline and this resource is not cached.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain' },
     });

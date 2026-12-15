@@ -41,7 +41,7 @@ export function Intro({ onDone }) {
     return () => clearTimeout(timer);
   }, [leaving]);
 
-  return html`<section ref=${box} tabIndex="-1" class=${`intro ${leaving ? "leaving" : ""}`} aria-label=${t("Welcome to NAQA", "مرحباً بك في ناقة")} onClick=${() => setLeaving(true)}>
+  return html`<section ref=${box} tabIndex="-1" class=${`intro ${leaving ? "leaving" : ""}`} aria-label=${t("Welcome to Ezba", "مرحباً بك في عزبة")} onClick=${() => setLeaving(true)}>
     <div class="intro-night" aria-hidden="true">
       ${STARS.map(([x, y], i) => html`<i key=${i} style=${{ left: x + "%", top: y + "%", animationDelay: (i % 5) * 0.4 + "s" }}></i>`)}
     </div>
@@ -55,7 +55,7 @@ export function Intro({ onDone }) {
     </div>
 
     <div class="intro-text">
-      <h1><span lang="ar">ناقة</span><span lang="en">NAQA</span></h1>
+      <h1><span lang="ar">عزبة</span><span lang="en">Ezba</span></h1>
       <p>${t("Every camel. Every palm.\nCared for, every day.", "كل ناقة وكل نخلة،\nفي رعايتك كل يوم.")}</p>
     </div>
   </section>`;

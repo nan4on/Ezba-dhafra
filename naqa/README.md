@@ -1,4 +1,4 @@
-# NAQA · ناقة — Smart Farming Assistant
+# Ezba · عزبة — Smart Farming Assistant
 
 Bilingual (Arabic + English) smart-farming dashboard for **Al Dhafra, UAE**, covering
 **date palm farms** and **camel herds**. Built for the Tatweer Hackathon, Al Dhafra edition (Track 1 — Environment).
@@ -15,7 +15,7 @@ Bilingual (Arabic + English) smart-farming dashboard for **Al Dhafra, UAE**, cov
   next-due reminders, feeding schedule, notes), alerts panel, water & feed tracker.
 - **Palm module** — tree list, add tree, profile (growth chart, treatment history,
   irrigation log), alerts panel, irrigation-by-section tracker, AI-diagnosis placeholder.
-- **Chatbot** — context-aware persona (Camel Expert / Palm Expert / NAQA Assistant),
+- **Chatbot** — context-aware persona (Camel Expert / Palm Expert / Ezba Assistant),
   typing indicator, canned replies, suggested-question chips. *(Placeholder responses;
   wire a real API in `src/components/Chatbot.js → getCannedReply`.)*
 - **Floating SOS** — pulsing red button → emergency contacts modal with tap-to-call.

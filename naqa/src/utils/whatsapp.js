@@ -4,7 +4,7 @@ import { todayISO } from "./helpers.js";
 
 export function buildDailyMessage(s) {
   return (
-    `🐪 NAQA · ناقة — Daily Farm Summary\n` +
+    `🐪 Ezba · عزبة — Daily Farm Summary\n` +
     `📅 ${s.date}\n` +
     `❤️ Farm Health Score: ${s.healthScore}/100 (${s.healthLabel})\n` +
     `🐪 Camels: ${s.camelCount} | ⚠️ ${s.camelAlerts} alerts\n` +
