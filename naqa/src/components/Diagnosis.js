@@ -1,5 +1,6 @@
-import { html, useState, useRef, useEffect } from "../core/html.js";
+import { html, useState, useEffect } from "../core/html.js";
 import { useStore } from "../core/store.js";
+import { shrinkPhoto } from "../utils/photoCheck.js";
 import { runDiagnosisModel, preloadPalmModel, preloadCamelModel } from "../utils/diagnosis.js";
 import { Camera, Image as Gallery, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
 
@@ -63,10 +64,6 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
-  const cameraRef = useRef(null);
-  const galleryRef = useRef(null);
-  const openCamera = () => cameraRef.current && cameraRef.current.click();
-  const openGallery = () => galleryRef.current && galleryRef.current.click();
   const Icon = type === "camel" ? Camel : Palm;
 
   // Start downloading TF.js + model weights as soon as the diagnosis card is
@@ -83,16 +80,16 @@ export function DiagnosisTool({ type, onSave, onResult }) {
 
   function pick(e) {
     const file = e.target.files && e.target.files[0];
-    e.target.value = ""; // so the same photo can be picked again
     if (!file) return;
+    const fail = () => setError(t("This photo couldn't be opened. Try another one, or a screenshot of it.", "تعذّر فتح هذه الصورة. جرّب صورة أخرى أو لقطة شاشة لها."));
+    setResult(null);
+    setSaved(false);
+    setError(null);
+    onResult && onResult(null);
     const reader = new FileReader();
-    reader.onload = () => {
-      setImage(reader.result);
-      setResult(null);
-      setSaved(false);
-      setError(null);
-      onResult && onResult(null);
-    };
+    // Shrink straight away: phone photos are huge, and this also turns HEIC into JPEG.
+    reader.onload = () => shrinkPhoto(reader.result, 1600).then(setImage).catch(fail);
+    reader.onerror = fail;
     reader.readAsDataURL(file);
   }
 
@@ -127,22 +124,24 @@ export function DiagnosisTool({ type, onSave, onResult }) {
     setBusy(false);
   }
 
+  // A real file input inside each label, so the phone opens the picker itself.
+  // "capture" goes straight to the camera; without it you can pick a saved photo.
+  const fileInput = (props) => html`<input class="file-input" type="file" accept="image/*" disabled=${busy}
+    onClick=${(e) => { e.target.value = ""; }} onChange=${pick} ...${props} />`;
+
   return html`<div class="stack gap-12">
     ${image
       ? html`<img class="diag-preview" src=${image} alt="preview" />`
-      : html`<button type="button" class="diag-drop" onClick=${openGallery}>
+      : html`<label class="diag-drop">
+          ${fileInput()}
           <${Camera} size=${30} />
           <div style=${{ fontWeight: 700 }}>${t("Add a photo", "أضف صورة")}</div>
           <div style=${{ fontSize: "13px" }}>${t(type === "camel" ? "Capture the camel clearly" : "Capture the affected fronds/trunk", type === "camel" ? "صوّر الناقة بوضوح" : "صوّر السعف/الجذع المصاب")}</div>
-        </button>`}
-
-    <!-- "capture" opens the camera straight away on phones, so the gallery needs its own input -->
-    <input ref=${cameraRef} type="file" accept="image/*" capture="environment" style=${{ display: "none" }} onChange=${pick} />
-    <input ref=${galleryRef} type="file" accept="image/*" style=${{ display: "none" }} onChange=${pick} />
+        </label>`}
 
     <div class="row gap-8">
-      <button type="button" class="btn btn-ghost grow" disabled=${busy} onClick=${openCamera}><${Camera} size=${16} /> ${t("Camera", "الكاميرا")}</button>
-      <button type="button" class="btn btn-ghost grow" disabled=${busy} onClick=${openGallery}><${Gallery} size=${16} /> ${t("Gallery", "المعرض")}</button>
+      <label class="btn btn-ghost grow">${fileInput({ capture: "environment" })}<${Camera} size=${16} /> ${t("Camera", "الكاميرا")}</label>
+      <label class="btn btn-ghost grow">${fileInput()}<${Gallery} size=${16} /> ${t("Gallery", "المعرض")}</label>
     </div>
     ${image && html`<button class="btn btn-primary btn-block" disabled=${busy} onClick=${run}>
       <${Icon} size=${16} /> ${busy ? t("Analyzing…", "جارٍ التحليل…") : t("Run Diagnosis", "تشغيل التشخيص")}
