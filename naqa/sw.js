@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v4';
+const CACHE = 'naqa-v5';
 
 // Pre-cache the full app shell on install.
 // Uses Promise.allSettled so one slow/missing file never blocks the SW.
@@ -7,6 +7,7 @@ const SHELL = [
   '/index.html',
   '/manifest.json',
   '/styles/theme.css',
+  '/styles/home.css',
   '/icons/icon-192.svg',
   '/icons/icon-512.svg',
   // Core
@@ -17,17 +18,16 @@ const SHELL = [
   // Hooks
   '/src/hooks/useLocalStorage.js',
   '/src/hooks/useWeather.js',
+  '/src/hooks/useJobs.js',
   // Pages
-  '/src/pages/Landing.js',
-  '/src/pages/Dashboard.js',
   '/src/pages/CamelFarm.js',
   '/src/pages/PalmFarm.js',
   '/src/pages/ScanPage.js',
   '/src/pages/Calendar.js',
+  '/src/pages/Home.js',
+  '/src/pages/More.js',
   // Components
   '/src/components/AdvisoryBanner.js',
-  '/src/components/AlertBar.js',
-  '/src/components/AlertsPanel.js',
   '/src/components/Avatar.js',
   '/src/components/Chatbot.js',
   '/src/components/Contacts.js',
@@ -35,9 +35,7 @@ const SHELL = [
   '/src/components/EmptyState.js',
   '/src/components/Expenses.js',
   '/src/components/FarmHealthCard.js',
-  '/src/components/FloatingActions.js',
   '/src/components/Footer.js',
-  '/src/components/Header.js',
   '/src/components/Icons.js',
   '/src/components/OfflineBanner.js',
   '/src/components/Onboarding.js',
@@ -45,14 +43,16 @@ const SHELL = [
   '/src/components/Qr.js',
   '/src/components/Reminders.js',
   '/src/components/Settings.js',
-  '/src/components/SOSButton.js',
-  '/src/components/Sparkline.js',
-  '/src/components/StatCard.js',
   '/src/components/Tabs.js',
   '/src/components/Toaster.js',
   '/src/components/TrendChart.js',
   '/src/components/WeatherHistory.js',
   '/src/components/WeatherWidget.js',
+  '/src/components/Art.js',
+  '/src/components/EntityCard.js',
+  '/src/components/Jobs.js',
+  '/src/components/Nav.js',
+  '/src/components/SOSModal.js',
   // Utils
   '/src/utils/alerts.js',
   '/src/utils/breeding.js',
@@ -75,6 +75,7 @@ const SHELL = [
   '/src/utils/weight.js',
   '/src/utils/whatsapp.js',
   '/src/utils/yieldPredict.js',
+  '/src/utils/jobs.js',
   // Vendor (ONNX Runtime — bundled for offline camel model)
   '/vendor/ort.min.js',
   '/vendor/ort-wasm-simd-threaded.mjs',

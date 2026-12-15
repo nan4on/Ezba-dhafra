@@ -27,8 +27,8 @@ export function Expenses({ scope }) {
   const monthly = relevant.filter((e) => isThisMonth(e.date));
   const monthTotal = sumAmount(monthly);
   const chartData = byCategory(monthly);
-  const grid = cssVar("--line", "#E5D8B8");
-  const ink = cssVar("--ink-soft", "#6B6353");
+  const grid = cssVar("--line", "#dbe8e6");
+  const ink = cssVar("--ink-soft", "#4c6b69");
 
   function submit(e) {
     e.preventDefault();

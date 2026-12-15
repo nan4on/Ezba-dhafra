@@ -102,7 +102,7 @@ export function Chatbot({ farmType }) {
   }
 
   return html`<${Fragment}>
-    <button class="fab chat" style=${{ background: persona.color }} aria-label=${t("Open chat", "فتح المحادثة")} onClick=${() => setOpen(true)}>
+    <button class="fab chat no-print" aria-label=${t("Open chat", "فتح المحادثة")} onClick=${() => setOpen(true)}>
       <${Chat} size=${24} />
     </button>
     ${open &&

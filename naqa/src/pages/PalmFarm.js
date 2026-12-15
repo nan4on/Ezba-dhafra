@@ -1,17 +1,16 @@
-// Palm Farm module: overview, tree list (search/filter), individual profile
-// (photo, tag, agronomic data, production, health logs, irrigation details),
-// alerts, and irrigation tracker.
+// Palm Farm module: tree list (search/filter), individual profile (photo, tag,
+// agronomic data, production, health logs, irrigation details), irrigation
+// tracker and expenses. What is due today lives on the home page.
 // NOTE: the AI photo disease-diagnosis feature is a separate module wired later.
 import { html, useState, Fragment } from "../core/html.js";
 import { useStore } from "../core/store.js";
-import { FarmOverview } from "./Dashboard.js";
 import { Tabs } from "../components/Tabs.js";
-import { AlertsPanel } from "../components/AlertsPanel.js";
 import { TrendChart } from "../components/TrendChart.js";
-import { BackBar } from "../components/Header.js";
+import { BackBar } from "../components/Nav.js";
 import { EmptyState } from "../components/EmptyState.js";
-import { Avatar, PhotoUpload } from "../components/Avatar.js";
-import { HealthRing, HealthDot, CompletenessBar, Collapsible } from "../components/ProfileBits.js";
+import { EntityCard } from "../components/EntityCard.js";
+import { PhotoUpload } from "../components/Avatar.js";
+import { HealthRing, CompletenessBar, Collapsible } from "../components/ProfileBits.js";
 import { QrCode } from "../components/Qr.js";
 import { Expenses } from "../components/Expenses.js";
 import { totalForEntity } from "../utils/expenses.js";
@@ -20,8 +19,10 @@ import {
   Palm, Leaf, Bell, Drop, Plus, Trash, Camera, Search, Filter, Tag, Printer,
   Sprout, Scissors, FileText, AlertTriangle,
 } from "../components/Icons.js";
-import { palmAlerts, statusMeta } from "../utils/alerts.js";
+import { useJobs } from "../hooks/useJobs.js";
+import { statusMeta } from "../utils/alerts.js";
 import { predictYield } from "../utils/yieldPredict.js";
+import { arDays } from "../utils/jobs.js";
 import { uid, todayISO, formatDate, daysBetween } from "../utils/helpers.js";
 import { completeness } from "../utils/completeness.js";
 
@@ -65,6 +66,7 @@ function HarvestEstimate({ palm }) {
 // ---------------- Tree list ----------------
 function Grove({ palms, onOpen, onAdd }) {
   const { t } = useStore();
+  const { open } = useJobs();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const filtered = palms.filter((p) => {
@@ -73,11 +75,6 @@ function Grove({ palms, onOpen, onAdd }) {
   });
 
   return html`<div class="stack gap-12">
-    <div class="row between wrap gap-8">
-      <h3 class="section-title" style=${{ margin: 0 }}>${t("The Grove", "البستان")} <span class="muted">(${palms.length})</span></h3>
-      <button class="btn btn-primary btn-sm" onClick=${onAdd}><${Plus} size=${16} /> ${t("Add Tree", "إضافة نخلة")}</button>
-    </div>
-
     ${palms.length === 0
       ? html`<${EmptyState} type="palm"
           title=${t("No trees yet", "لا توجد نخيل بعد")}
@@ -103,22 +100,17 @@ function Grove({ palms, onOpen, onAdd }) {
           ${filtered.length === 0
             ? html`<div class="card empty">${t("No trees match your search.", "لا نتائج مطابقة.")}</div>`
             : html`<div class="grid grid-list">
-                ${filtered.map((p) => html`<button key=${p.id} class="card hover stack gap-8" style=${{ textAlign: "start", cursor: "pointer" }} onClick=${() => onOpen(p.id)}>
-                  <div class="row gap-12">
-                    <${HealthRing} status=${p.status} size=${46}><${Avatar} photo=${p.photo} type="palm" size=${46} /><//>
-                    <div class="grow">
-                      <div class="row gap-8" style=${{ alignItems: "center" }}>
-                        <span style=${{ fontWeight: 800, fontSize: "17px" }}>${p.code}</span>
-                        <${HealthDot} status=${p.status} size=${10} />
-                      </div>
-                      <div class="muted" style=${{ fontSize: "13px" }}>${p.variety} · ${t("Sec", "قطاع")} ${p.section}</div>
-                    </div>
-                  </div>
-                  <div class="row between">
-                    ${p.tagNumber ? html`<span class="badge info"><${Tag} size=${12} /> #${p.tagNumber}</span>` : html`<span></span>`}
-                    <span class="muted" style=${{ fontSize: "12px" }}>${t("Inspected", "فحص")} ${formatDate(p.lastInspection)}</span>
-                  </div>
-                </button>`)}
+                ${filtered.map((p) => {
+                  const last = (p.irrigationLog || []).map((i) => i.date).sort().pop();
+                  const gap = last ? daysBetween(last, todayISO()) : null;
+                  const y = predictYield(p);
+                  return html`<${EntityCard} key=${p.id} type="palm" entity=${p} title=${p.code} subtitle=${`${p.variety}, ${t("section", "قطاع")} ${p.section}`}
+                    left=${open.filter((j) => j.id === p.id).length} onOpen=${onOpen}
+                    foot=${[
+                      gap == null ? t("No watering logged", "لا يوجد سجل ري") : gap <= 0 ? t("Watered today", "سُقيت اليوم") : gap === 1 ? t("Watered yesterday", "سُقيت أمس") : t(`Watered ${gap} days ago`, `سُقيت قبل ${arDays(gap)}`),
+                      !y ? null : y.inSeason ? t("In harvest season", "في موسم الحصاد") : t(`Harvest in ${y.countdown} days`, `الحصاد بعد ${arDays(y.countdown)}`),
+                    ]} />`;
+                })}
               </div>`}
         <//>`}
   </div>`;
@@ -464,60 +456,31 @@ function Irrigation({ palms }) {
   </div>`;
 }
 
-// 7-day total irrigation litres for overview sparkline.
-function irrigationSeries(palms) {
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const day = d.toISOString().slice(0, 10);
-    let litres = 0;
-    palms.forEach((p) => (p.irrigationLog || []).forEach((r) => { if (r.date === day) litres += r.litres; }));
-    days.push(litres);
-  }
-  return days;
-}
-
 // ---------------- Module root ----------------
-export function PalmFarm({ weather, openId, onOpen, onBack, addPrefill }) {
+export function PalmFarm({ openId, onOpen, onBack, addPrefill, startAdding, startTab }) {
   const { t, palms, addPalm } = useStore();
-  const [tab, setTab] = useState(addPrefill ? "grove" : "overview");
-  const [adding, setAdding] = useState(!!addPrefill);
+  const [tab, setTab] = useState(startTab || "grove");
+  const [adding, setAdding] = useState(!!addPrefill || !!startAdding);
 
-  const alerts = palmAlerts(palms);
   const selected = palms.find((p) => p.id === openId);
-
   function handleSave(p) { addPalm(p); setAdding(false); onOpen(p.id); }
 
-  if (selected) return html`<div class="page-pad"><${PalmProfile} palm=${selected} onBack=${onBack} /></div>`;
+  if (selected) return html`<div class="page-pad"><${PalmProfile} key=${selected.id} palm=${selected} onBack=${onBack} /></div>`;
   if (adding) return html`<div class="page-pad"><${AddPalm} onCancel=${() => setAdding(false)} onSave=${handleSave} prefill=${addPrefill} /></div>`;
 
-  const irrSpark = irrigationSeries(palms);
-  const stats = [
-    { icon: Palm, value: palms.length, label: t("Total trees", "إجمالي النخيل"), tone: "palm" },
-    { icon: Leaf, value: palms.filter((p) => p.status === "healthy").length, label: t("Healthy", "سليمة"), tone: "palm" },
-    { icon: Bell, value: alerts.length, label: t("Active alerts", "تنبيهات"), tone: alerts.length ? "danger" : "palm" },
-    { icon: Drop, value: irrSpark.reduce((a, b) => a + b, 0) + "L", label: t("7-day water", "ماء 7 أيام"), tone: "info", spark: irrSpark },
-  ];
-
   const tabs = [
-    { key: "overview", label: t("Overview", "نظرة عامة") },
     { key: "grove", label: t("Trees", "النخيل") },
-    { key: "alerts", label: t("Alerts", "تنبيهات"), badge: alerts.length || null },
     { key: "irrigation", label: t("Irrigation", "الري") },
     { key: "expenses", label: t("Expenses", "المصروفات") },
   ];
 
   return html`<div class="page-pad stack gap-16">
+    <div class="page-head">
+      <h1 class="h1">${t("Palms", "النخيل")} <span class="muted">${palms.length}</span></h1>
+      <button class="btn btn-primary" onClick=${() => setAdding(true)}><${Plus} size=${18} /> ${t("Add palm", "إضافة نخلة")}</button>
+    </div>
     <${Tabs} tabs=${tabs} active=${tab} onChange=${setTab} />
-    ${tab === "overview" &&
-      html`<${FarmOverview} farmType="palm" weather=${weather} stats=${stats}>
-        <div class="stack gap-8">
-          <h3 class="section-title" style=${{ margin: "4px 0 0" }}>${t("Recent Alerts", "أحدث التنبيهات")}</h3>
-          <${AlertsPanel} alerts=${alerts.slice(0, 4)} onSelect=${(a) => onOpen(a.id)} />
-        </div>
-      <//>`}
     ${tab === "grove" && html`<${Grove} palms=${palms} onOpen=${onOpen} onAdd=${() => setAdding(true)} />`}
-    ${tab === "alerts" && html`<${AlertsPanel} alerts=${alerts} onSelect=${(a) => onOpen(a.id)} />`}
     ${tab === "irrigation" && html`<${Irrigation} palms=${palms} />`}
     ${tab === "expenses" && html`<${Expenses} scope="palm" />`}
   </div>`;

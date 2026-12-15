@@ -1,6 +1,6 @@
-// Always-visible floating SOS button + emergency contacts modal.
+// Emergency contacts, opened from the SOS button in the top bar.
 import { html, useState, Fragment } from "../core/html.js";
-import { SOS, Phone, X, Users } from "./Icons.js";
+import { Phone, X, Users } from "./Icons.js";
 import { useStore } from "../core/store.js";
 import { ContactsModal } from "./Contacts.js";
 
@@ -12,21 +12,16 @@ const CONTACTS = [
   { en: "Ambulance", ar: "الإسعاف", tel: "998", sub: "Medical Emergency" },
 ];
 
-export function SOSButton() {
-  const [open, setOpen] = useState(false);
+export function SOSModal({ onClose }) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const { t } = useStore();
 
   return html`<${Fragment}>
-    <button class="fab sos" aria-label=${t("Emergency SOS", "طوارئ")} onClick=${() => setOpen(true)}>
-      <${SOS} size=${26} />
-    </button>
-    ${open &&
-    html`<div class="overlay" onClick=${() => setOpen(false)}>
+    <div class="overlay" onClick=${onClose}>
       <div class="modal" onClick=${(e) => e.stopPropagation()}>
         <div class="row between" style=${{ marginBlockEnd: "8px" }}>
           <h3 style=${{ margin: 0, color: "var(--danger)" }}>${t("Emergency Contacts", "أرقام الطوارئ")}</h3>
-          <button class="btn btn-ghost btn-icon" onClick=${() => setOpen(false)} aria-label="Close"><${X} size=${18} /></button>
+          <button class="btn btn-ghost btn-icon" onClick=${onClose} aria-label="Close"><${X} size=${18} /></button>
         </div>
         <p class="muted" style=${{ marginBlockStart: 0, fontSize: "13px" }}>
           ${t("Tap a number to call. For life-threatening emergencies call 999.", "اضغط على الرقم للاتصال. للحالات الخطيرة اتصل 999.")}
@@ -51,7 +46,7 @@ export function SOSButton() {
           )}
         </div>
       </div>
-    </div>`}
+    </div>
     ${contactsOpen && html`<${ContactsModal} onClose=${() => setContactsOpen(false)} />`}
   <//>`;
 }

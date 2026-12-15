@@ -33,6 +33,9 @@ export function StoreProvider({ children }) {
   // Transient toast queue (not persisted).
   const [toasts, setToasts] = useState([]);
 
+  // Jobs ticked off on the home screen, kept so they can be undone (not persisted).
+  const [doneJobs, setDoneJobs] = useState([]);
+
   // Connectivity (Feature 2). `justReconnected` flips true for ~3s on reconnect.
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [justReconnected, setJustReconnected] = useState(false);
@@ -96,6 +99,7 @@ export function StoreProvider({ children }) {
   // --- Reminders ---
   const addReminder = (r) => setReminders((list) => [{ id: uid("rem"), ...r }, ...list]);
   const removeReminder = (id) => setReminders((list) => list.filter((r) => r.id !== id));
+  const updateReminder = (id, patch) => setReminders((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   // Replace all reminders belonging to a `group` (used for auto-managed
   // breeding milestones). No change if the group content is identical.
   const syncReminders = (group, items) =>
@@ -130,10 +134,11 @@ export function StoreProvider({ children }) {
     palms, addPalm, updatePalm, removePalm,
     feedLog, addFeedEntry, removeFeedEntry,
     dailyCare, toggleCare, setCareNote,
-    reminders, addReminder, removeReminder, syncReminders,
+    reminders, addReminder, removeReminder, updateReminder, syncReminders,
     contacts, addContact, updateContact, removeContact,
     expenses, addExpense, removeExpense,
     toasts, pushToast, dismissToast,
+    doneJobs, setDoneJobs,
     onboarded, setOnboarded,
     settings, setSettings, updateSettings,
     online, justReconnected,

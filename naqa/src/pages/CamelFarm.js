@@ -1,31 +1,31 @@
-// Camel Farm module: overview, herd list (search/filter), individual profile
-// (photo, tag, daily care, weight chart, vitals, vaccines, breeding, location,
-// export), alerts, and water & feed tracker.
+// Camel Farm module: herd list (search/filter), individual profile (photo, tag,
+// daily care, weight chart, vitals, vaccines, breeding, location, export),
+// water & feed tracker and expenses. What is due today lives on the home page.
 import { html, useState, useEffect, Fragment } from "../core/html.js";
 import { useStore } from "../core/store.js";
-import { FarmOverview } from "./Dashboard.js";
 import { Tabs } from "../components/Tabs.js";
-import { AlertsPanel } from "../components/AlertsPanel.js";
 import { TrendChart } from "../components/TrendChart.js";
-import { BackBar } from "../components/Header.js";
+import { BackBar } from "../components/Nav.js";
 import { EmptyState } from "../components/EmptyState.js";
-import { Avatar, PhotoUpload } from "../components/Avatar.js";
-import { HealthRing, HealthDot, CompletenessBar, Collapsible, ScoreDots } from "../components/ProfileBits.js";
+import { EntityCard } from "../components/EntityCard.js";
+import { PhotoUpload } from "../components/Avatar.js";
+import { HealthRing, CompletenessBar, Collapsible, ScoreDots } from "../components/ProfileBits.js";
 import { QrCode } from "../components/Qr.js";
 import { ContactsModal } from "../components/Contacts.js";
 import { Expenses } from "../components/Expenses.js";
 import { totalForEntity } from "../utils/expenses.js";
 import { DiagnosisTool } from "../components/Diagnosis.js";
 import {
-  Camel, Scale, Heart, Bell, Drop, Plus, Syringe, Trash, Search, Filter, Tag,
+  Scale, Heart, Drop, Plus, Syringe, Trash, Search, Filter, Tag,
   Thermometer, MapPin, Activity, Printer, Male, Female, Clock, Camera, AlertTriangle, FileText, Users,
 } from "../components/Icons.js";
-import { camelAlerts, statusMeta } from "../utils/alerts.js";
+import { statusMeta } from "../utils/alerts.js";
 import { weightTrend } from "../utils/weight.js";
 import { breedingInfo, breedingMilestones, expectedBirthISO } from "../utils/breeding.js";
 import { printCamelPassport } from "../utils/passport.js";
 import { uid, todayISO, formatDate, dueLabel, daysBetween } from "../utils/helpers.js";
-import { CARE_ITEMS, careForDay, todayCompletion } from "../utils/care.js";
+import { useJobs } from "../hooks/useJobs.js";
+import { CARE_ITEMS, careForDay } from "../utils/care.js";
 import { completeness } from "../utils/completeness.js";
 
 const careIcons = { Drop, Heart, Activity, Scale };
@@ -87,10 +87,10 @@ function DailyCare({ camel }) {
 
 // ---------------- Herd list (search + filter) ----------------
 function Herd({ camels, onOpen, onAdd }) {
-  const { t, dailyCare } = useStore();
+  const { t } = useStore();
+  const { open } = useJobs();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
-  const [showDiag, setShowDiag] = useState(false);
 
   const filtered = camels.filter((c) => {
     const matchQ = !q || `${c.name} ${c.tagNumber || ""}`.toLowerCase().includes(q.toLowerCase());
@@ -99,21 +99,6 @@ function Herd({ camels, onOpen, onAdd }) {
   });
 
   return html`<div class="stack gap-12">
-    <div class="row between wrap gap-8">
-      <h3 class="section-title" style=${{ margin: 0 }}>${t("The Herd", "القطيع")} <span class="muted">(${camels.length})</span></h3>
-      <button class="btn btn-primary btn-sm" onClick=${onAdd}><${Plus} size=${16} /> ${t("Add Camel", "إضافة ناقة")}</button>
-    </div>
-
-    <div class="diag-banner">
-      <span class="avatar" style=${{ background: "var(--terracotta)", width: "44px", height: "44px" }}><${Camera} size=${22} /></span>
-      <div class="grow">
-        <div style=${{ fontWeight: 700 }}>${t("Spot something wrong?", "لاحظت مشكلة؟")}</div>
-        <div class="muted" style=${{ fontSize: "13px" }}>${t("Diagnose a camel with the camera", "شخّص ناقة باستخدام الكاميرا")}</div>
-      </div>
-      <button class="btn btn-accent btn-sm" onClick=${() => setShowDiag((s) => !s)}><${Camera} size=${15} /> ${showDiag ? t("Close", "إغلاق") : t("Diagnose", "تشخيص")}</button>
-    </div>
-    ${showDiag && html`<div class="card"><${DiagnosisTool} type="camel" /></div>`}
-
     ${camels.length === 0
       ? html`<${EmptyState} type="camel"
           title=${t("No camels yet", "لا توجد إبل بعد")}
@@ -140,23 +125,10 @@ function Herd({ camels, onOpen, onAdd }) {
             ? html`<div class="card empty">${t("No camels match your search.", "لا نتائج مطابقة.")}</div>`
             : html`<div class="grid grid-list">
                 ${filtered.map((c) => {
-                  const comp = todayCompletion(dailyCare, c.id);
-                  return html`<button key=${c.id} class="card hover stack gap-8" style=${{ textAlign: "start", cursor: "pointer" }} onClick=${() => onOpen(c.id)}>
-                    <div class="row gap-12">
-                      <${HealthRing} status=${c.status} size=${46}><${Avatar} photo=${c.photo} type="camel" size=${46} /><//>
-                      <div class="grow">
-                        <div class="row gap-8" style=${{ alignItems: "center" }}>
-                          <span style=${{ fontWeight: 800, fontSize: "17px" }}>${c.name}</span>
-                          <${HealthDot} status=${c.status} size=${10} />
-                        </div>
-                        <div class="muted" style=${{ fontSize: "13px" }}>${c.breed} · ${c.age} ${t("yrs", "سنة")}</div>
-                      </div>
-                    </div>
-                    <div class="row between">
-                      ${c.tagNumber ? html`<span class="badge info"><${Tag} size=${12} /> #${c.tagNumber}</span>` : html`<span class="muted" style=${{ fontSize: "12px" }}>${c.weight} kg</span>`}
-                      <span class="muted" style=${{ fontSize: "12px" }}>${t("Care", "الرعاية")} ${Math.round(comp * 100)}%</span>
-                    </div>
-                  </button>`;
+                  const w = weightTrend(c);
+                  return html`<${EntityCard} key=${c.id} type="camel" entity=${c} title=${c.name} subtitle=${`${c.breed}, ${c.age} ${t("years", "سنة")}`}
+                    left=${open.filter((j) => j.id === c.id).length} series=${(c.weightLog || []).map((x) => x.kg)} onOpen=${onOpen}
+                    foot=${[`${c.weight} ${t("kg", "كجم")}`, w.ref ? t(`${Math.round(w.pct) > 0 ? "+" : ""}${Math.round(w.pct)}% in 30 days`, `\u200e${Math.round(w.pct) > 0 ? "+" : ""}${Math.round(w.pct)}%\u200e خلال 30 يوماً`) : null]} />`;
                 })}
               </div>`}
         <//>`}
@@ -283,7 +255,7 @@ function CamelProfile({ camel, onBack }) {
     <div class="card stack gap-12">
       <div class="row gap-16 wrap">
         <${HealthRing} status=${camel.status} size=${84}>
-          <${PhotoUpload} photo=${camel.photo} type="camel" size=${84} onChange=${(p) => upd({ photo: p })} />
+          <${PhotoUpload} photo=${camel.photo} type="camel" breed=${camel.breed} size=${84} onChange=${(p) => upd({ photo: p })} />
         <//>
         <div class="grow" style=${{ minWidth: 0 }}>
           <div class="row gap-8 wrap" style=${{ alignItems: "center" }}>
@@ -495,74 +467,31 @@ function WaterFeed() {
   </div>`;
 }
 
-// 7-day herd care-completion series for the overview sparkline.
-function careSeries(camels, dailyCare) {
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const day = d.toISOString().slice(0, 10);
-    let done = 0;
-    camels.forEach((c) => {
-      const rec = (dailyCare[c.id] && dailyCare[c.id][day]) || {};
-      if (rec.water && rec.water.done && rec.food && rec.food.done) done++;
-    });
-    days.push(camels.length ? Math.round((done / camels.length) * 100) : 0);
-  }
-  return days;
-}
-
 // ---------------- Module root ----------------
-export function CamelFarm({ weather, openId, onOpen, onBack, addPrefill }) {
-  const { t, camels, addCamel, dailyCare } = useStore();
-  const [tab, setTab] = useState(addPrefill ? "herd" : "overview");
-  const [adding, setAdding] = useState(!!addPrefill);
+export function CamelFarm({ openId, onOpen, onBack, addPrefill, startAdding, startTab }) {
+  const { t, camels, addCamel } = useStore();
+  const [tab, setTab] = useState(startTab || "herd");
+  const [adding, setAdding] = useState(!!addPrefill || !!startAdding);
 
-  const alerts = camelAlerts(camels, dailyCare);
   const selected = camels.find((c) => c.id === openId);
-
   function handleSave(c) { addCamel(c); setAdding(false); onOpen(c.id); }
 
-  if (selected) return html`<div class="page-pad"><${CamelProfile} camel=${selected} onBack=${onBack} /></div>`;
+  if (selected) return html`<div class="page-pad"><${CamelProfile} key=${selected.id} camel=${selected} onBack=${onBack} /></div>`;
   if (adding) return html`<div class="page-pad"><${AddCamel} onCancel=${() => setAdding(false)} onSave=${handleSave} prefill=${addPrefill} /></div>`;
 
-  // overview sparklines (real data)
-  const wlByIdx = (() => {
-    const k = Math.min(...camels.map((c) => (c.weightLog || []).length).concat([7]));
-    if (!camels.length || k < 2) return null;
-    const out = [];
-    for (let j = 0; j < k; j++) {
-      const sum = camels.reduce((s, c) => { const l = c.weightLog || []; return s + (l[l.length - k + j] ? l[l.length - k + j].kg : 0); }, 0);
-      out.push(Math.round(sum / camels.length));
-    }
-    return out;
-  })();
-
-  const stats = [
-    { icon: Camel, value: camels.length, label: t("Total camels", "إجمالي الإبل"), tone: "sand" },
-    { icon: Heart, value: camels.filter((c) => c.status === "healthy").length, label: t("Healthy", "سليمة"), tone: "palm", spark: careSeries(camels, dailyCare) },
-    { icon: Bell, value: alerts.length, label: t("Active alerts", "تنبيهات"), tone: alerts.length ? "danger" : "palm" },
-    { icon: Scale, value: camels.length ? Math.round(camels.reduce((s, c) => s + (c.weight || 0), 0) / camels.length) + "kg" : "—", label: t("Avg weight", "متوسط الوزن"), tone: "info", spark: wlByIdx },
-  ];
-
   const tabs = [
-    { key: "overview", label: t("Overview", "نظرة عامة") },
     { key: "herd", label: t("Herd", "القطيع") },
-    { key: "alerts", label: t("Alerts", "تنبيهات"), badge: alerts.length || null },
-    { key: "water", label: t("Water & Feed", "ماء وعلف") },
+    { key: "water", label: t("Water and feed", "ماء وعلف") },
     { key: "expenses", label: t("Expenses", "المصروفات") },
   ];
 
   return html`<div class="page-pad stack gap-16">
+    <div class="page-head">
+      <h1 class="h1">${t("Camels", "الإبل")} <span class="muted">${camels.length}</span></h1>
+      <button class="btn btn-primary" onClick=${() => setAdding(true)}><${Plus} size=${18} /> ${t("Add camel", "إضافة ناقة")}</button>
+    </div>
     <${Tabs} tabs=${tabs} active=${tab} onChange=${setTab} />
-    ${tab === "overview" &&
-      html`<${FarmOverview} farmType="camel" weather=${weather} stats=${stats}>
-        <div class="stack gap-8">
-          <h3 class="section-title" style=${{ margin: "4px 0 0" }}>${t("Recent Alerts", "أحدث التنبيهات")}</h3>
-          <${AlertsPanel} alerts=${alerts.slice(0, 4)} onSelect=${(a) => onOpen(a.id)} />
-        </div>
-      <//>`}
     ${tab === "herd" && html`<${Herd} camels=${camels} onOpen=${onOpen} onAdd=${() => setAdding(true)} />`}
-    ${tab === "alerts" && html`<${AlertsPanel} alerts=${alerts} onSelect=${(a) => onOpen(a.id)} />`}
     ${tab === "water" && html`<${WaterFeed} />`}
     ${tab === "expenses" && html`<${Expenses} scope="camel" />`}
   </div>`;

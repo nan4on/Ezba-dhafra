@@ -1,5 +1,5 @@
 // Reminder manager modal: add custom reminders optionally linked to a
-// camel or tree. Due reminders also surface in the alert bar + a load toast.
+// camel or tree. Due reminders also show as jobs on the home screen.
 import { html, useState } from "../core/html.js";
 import { useStore } from "../core/store.js";
 import { Clock, Plus, Trash, X } from "./Icons.js";
@@ -50,7 +50,7 @@ export function RemindersModal({ onClose }) {
               (r) => html`<div key=${r.id} class="list-row">
                 <span class="avatar" style=${{ background: "var(--info)", width: "38px", height: "38px" }}><${Clock} size=${16} /></span>
                 <span class="grow"><div style=${{ fontWeight: 700 }}>${r.title}</div>
-                  <div class="muted" style=${{ fontSize: "12.5px" }}>${formatDate(r.when)} ${new Date(r.when) <= new Date() ? "· " + t("due", "مستحق") : ""}</div></span>
+                  <div class="muted" style=${{ fontSize: "12.5px" }}>${formatDate(r.when)} ${r.done ? "· " + t("done", "تم") : new Date(r.when) <= new Date() ? "· " + t("due", "مستحق") : ""}</div></span>
                 <button class="btn btn-ghost btn-icon" onClick=${() => removeReminder(r.id)}><${Trash} size=${15} /></button>
               </div>`
             )}
