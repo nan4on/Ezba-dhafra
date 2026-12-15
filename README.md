@@ -3,7 +3,7 @@
 > Bilingual AI-powered dashboard for camel herd and date palm grove management in Al Dhafra, UAE.
 
 **Tatweer Hackathon 2026 · Challenge 5 — Free Choice**
-🌐 **Live Demo: https://naqa-app.onrender.com**
+🌐 **Live Demo: https://ezba-app.onrender.com**
 
 ---
 
@@ -90,7 +90,7 @@ Ezba (Arabic: عزبة, the Emirati word for a desert farm where camels are kept
 ## How to Run
 
 ### Option 1 — Live (no setup)
-Open **https://naqa-app.onrender.com** in any browser.
+Open **https://ezba-app.onrender.com** in any browser.
 > Note: Free tier cold start may take 30–60 seconds on first load.
 
 ### Option 2 — Local
