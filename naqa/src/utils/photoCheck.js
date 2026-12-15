@@ -121,8 +121,19 @@ function weigh(type, own, vision) {
   // The photo check couldn't tell. The camel model can stand alone when it is
   // fairly sure; the palm model can't, it calls almost anything diseased.
   if (vision.health === "unclear" || !sure) return type === "camel" && own.confidence >= WEAK ? both : notClear();
+  // The palm model was trained on too few photos and calls healthy palms sick,
+  // so a confident photo check decides for palms.
+  if (type === "palm" && vision.confidence === "high") return { ...palmVerdict(seesSigns), ...details(vision), checks: "vision" };
   return disagree(type, own, vision);
 }
+
+const palmVerdict = (sick) => sick
+  ? { condition: "Signs of disease", conditionAr: "علامات مرض", concerns: [{ name: "Signs of disease", severity: "high" }], vetRequired: true,
+      recommendation: "Look closely at the fronds, crown and trunk for the signs listed here, and ask an agronomist.",
+      recommendationAr: "افحص السعف والقمة والجذع عن قرب بحثاً عن العلامات المذكورة، واستشر مختصاً زراعياً." }
+  : { condition: "Looks healthy", conditionAr: "تبدو سليمة", concerns: [], vetRequired: false,
+      recommendation: "No signs of disease seen in this photo. Keep up regular watering and fertilising, and scan again if anything changes.",
+      recommendationAr: "لا تظهر علامات مرض في هذه الصورة. استمر في الري والتسميد المنتظم، وأعد الفحص إذا تغيّر شيء." };
 
 const expertNow = (type) => type === "camel"
   ? { condition: "Needs a vet", conditionAr: "تحتاج إلى طبيب بيطري", confidence: null, vetRequired: true,

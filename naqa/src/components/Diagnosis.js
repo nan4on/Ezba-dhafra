@@ -1,7 +1,7 @@
 import { html, useState, useRef, useEffect } from "../core/html.js";
 import { useStore } from "../core/store.js";
 import { runDiagnosisModel, preloadPalmModel, preloadCamelModel } from "../utils/diagnosis.js";
-import { Camera, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
+import { Camera, Image as Gallery, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
 
 export function DiagnosisResult({ result }) {
   const { t } = useStore();
@@ -46,7 +46,9 @@ export function DiagnosisResult({ result }) {
     ${result.vetRequired &&
       html`<div class="vet-banner"><${AlertTriangle} size=${18} /> ${t("Expert visit needed", "زيارة مختص مطلوبة")}</div>`}
 
-    ${!result.unsure && html`<div class="muted" style=${{ fontSize: "13px" }}>${result.checks === "both"
+    ${!result.unsure && html`<div class="muted" style=${{ fontSize: "13px" }}>${result.checks === "vision"
+      ? t("Based on the online photo check. Our trained palm model disagreed. Not an expert's diagnosis.", "بناءً على فحص الصورة عبر الإنترنت. لم يتفق معه نموذجنا المدرّب للنخيل. ليست تشخيصاً من مختص.")
+      : result.checks === "both"
       ? t("Checked twice: our trained model and an online photo check. Not a vet's diagnosis.", "فُحصت مرتين: نموذجنا المدرّب وفحص الصورة عبر الإنترنت. ليست تشخيصاً بيطرياً.")
       : t("Our trained model only, so treat it as a hint. The online photo check wasn't available, try again in a minute.", "نموذجنا المدرّب فقط، فاعتبرها إشارة أولية. فحص الصورة عبر الإنترنت غير متاح، حاول بعد دقيقة.")}</div>`}
   </div>`;
@@ -61,7 +63,10 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
-  const inputRef = useRef(null);
+  const cameraRef = useRef(null);
+  const galleryRef = useRef(null);
+  const openCamera = () => cameraRef.current && cameraRef.current.click();
+  const openGallery = () => galleryRef.current && galleryRef.current.click();
   const Icon = type === "camel" ? Camel : Palm;
 
   // Start downloading TF.js + model weights as soon as the diagnosis card is
@@ -78,6 +83,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
 
   function pick(e) {
     const file = e.target.files && e.target.files[0];
+    e.target.value = ""; // so the same photo can be picked again
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -91,7 +97,6 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   }
 
   async function run() {
-    if (!image) { inputRef.current && inputRef.current.click(); return; }
     setBusy(true);
     setError(null);
     try {
@@ -125,20 +130,23 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   return html`<div class="stack gap-12">
     ${image
       ? html`<img class="diag-preview" src=${image} alt="preview" />`
-      : html`<button type="button" class="diag-drop" onClick=${() => inputRef.current && inputRef.current.click()}>
+      : html`<button type="button" class="diag-drop" onClick=${openGallery}>
           <${Camera} size=${30} />
-          <div style=${{ fontWeight: 700 }}>${t("Take or upload a photo", "التقط أو ارفع صورة")}</div>
+          <div style=${{ fontWeight: 700 }}>${t("Add a photo", "أضف صورة")}</div>
           <div style=${{ fontSize: "13px" }}>${t(type === "camel" ? "Capture the camel clearly" : "Capture the affected fronds/trunk", type === "camel" ? "صوّر الناقة بوضوح" : "صوّر السعف/الجذع المصاب")}</div>
         </button>`}
 
-    <input ref=${inputRef} type="file" accept="image/*" capture="environment" style=${{ display: "none" }} onChange=${pick} />
+    <!-- "capture" opens the camera straight away on phones, so the gallery needs its own input -->
+    <input ref=${cameraRef} type="file" accept="image/*" capture="environment" style=${{ display: "none" }} onChange=${pick} />
+    <input ref=${galleryRef} type="file" accept="image/*" style=${{ display: "none" }} onChange=${pick} />
 
     <div class="row gap-8">
-      ${image && html`<button class="btn btn-ghost" onClick=${() => inputRef.current && inputRef.current.click()}><${Camera} size=${16} /> ${t("Retake", "إعادة")}</button>`}
-      <button class="btn btn-primary grow" disabled=${busy} onClick=${run}>
-        <${Icon} size=${16} /> ${busy ? t("Analyzing…", "جارٍ التحليل…") : t("Run Diagnosis", "تشغيل التشخيص")}
-      </button>
+      <button type="button" class="btn btn-ghost grow" disabled=${busy} onClick=${openCamera}><${Camera} size=${16} /> ${t("Camera", "الكاميرا")}</button>
+      <button type="button" class="btn btn-ghost grow" disabled=${busy} onClick=${openGallery}><${Gallery} size=${16} /> ${t("Gallery", "المعرض")}</button>
     </div>
+    ${image && html`<button class="btn btn-primary btn-block" disabled=${busy} onClick=${run}>
+      <${Icon} size=${16} /> ${busy ? t("Analyzing…", "جارٍ التحليل…") : t("Run Diagnosis", "تشغيل التشخيص")}
+    </button>`}
 
     <div class="muted" style=${{ fontSize: "13px" }}>${t("Photos are sent to an online AI service (Groq) for a second check.", "تُرسل الصور إلى خدمة ذكاء اصطناعي عبر الإنترنت (Groq) لفحص إضافي.")}</div>
 
