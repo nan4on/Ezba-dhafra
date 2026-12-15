@@ -42,7 +42,7 @@ PALM_ADVICE = {
 }
 
 SYSTEM_PROMPT = (
-    "You are NAQA, an expert AI assistant for UAE camel farmers and date palm growers "
+    "You are Ezba, an expert AI assistant for UAE camel farmers and date palm growers "
     "in the Al Dhafra Region (Liwa, Madinat Zayed, Ghayathi). You know camel diseases (mange, MERS, foot rot, bloat, camel pox), "
     "palm diseases (bayoud, dubas bug, black scorch, white scale), UAE desert climate, "
     "local farming practices, and can read farm_context JSON to give personalized advice "
@@ -83,7 +83,7 @@ PHOTO_PROMPT = (
     '"urgent": true only if it needs an expert today}}'
 )
 
-app = FastAPI(title="NAQA AI Backend")
+app = FastAPI(title="Ezba AI Backend")
 
 app.add_middleware(
     CORSMiddleware,

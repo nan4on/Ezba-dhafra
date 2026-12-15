@@ -13,7 +13,7 @@ export function Nav({ active, onGo }) {
     { key: "more", icon: Menu, label: t("More", "المزيد") },
   ];
   return html`<nav class="nav" aria-label=${t("Main", "القائمة الرئيسية")}>
-    <span class="nav-brand">${t("NAQA", "ناقة")}</span>
+    <span class="nav-brand">${t("Ezba", "عزبة")}</span>
     ${items.map(({ key, icon: Icon, label }) => html`<button key=${key} class=${`nav-item nav-${key}`}
       aria-current=${active === key ? "page" : null} onClick=${() => onGo(key)}>
       <span class="nav-ico"><${Icon} size=${22} stroke=${1.9} /></span>${label}
@@ -21,11 +21,11 @@ export function Nav({ active, onGo }) {
   </nav>`;
 }
 
-// Brand, language switch and SOS. Sits on top of every page.
-export function TopBar({ onSOS }) {
+// Brand (replays the start page), language switch and SOS. On top of every page.
+export function TopBar({ onSOS, onBrand }) {
   const { t, lang, setLang } = useStore();
   return html`<div class="topbar no-print">
-    <span class="topbar-brand">${t("NAQA", "ناقة")}</span>
+    <button class="topbar-brand" aria-label=${t("Ezba, show the start page", "عزبة، عرض صفحة البداية")} onClick=${onBrand}>${t("Ezba", "عزبة")}</button>
     <span class="row gap-8">
       <button class="pill" onClick=${() => setLang(lang === "ar" ? "en" : "ar")}>${lang === "ar" ? "English" : "العربية"}</button>
       <button class="pill pill-sos" aria-label=${t("Emergency contacts", "أرقام الطوارئ")} onClick=${onSOS}>SOS</button>

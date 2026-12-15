@@ -1,21 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1c1408"/>
-      <stop offset="100%" stop-color="#0a0a0a"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
-  <circle cx="256" cy="210" r="145" fill="none" stroke="#c8a04a" stroke-width="5" opacity="0.5"/>
-  <!-- Camel hump silhouette -->
-  <path d="M116 290 C116 290 128 234 154 222 C170 215 180 229 192 219 C202 209 198 181 214 173 C230 165 240 181 236 200 C233 213 218 219 222 233 C230 248 268 240 284 259 C298 274 294 305 298 320 C310 304 316 266 338 256 C354 248 370 262 374 282 C378 300 374 326 384 340 L116 340 Z" fill="#c8a04a"/>
-  <!-- Legs -->
-  <rect x="158" y="332" width="22" height="54" rx="8" fill="#c8a04a"/>
-  <rect x="202" y="332" width="22" height="54" rx="8" fill="#c8a04a"/>
-  <rect x="278" y="332" width="22" height="54" rx="8" fill="#c8a04a"/>
-  <rect x="322" y="332" width="22" height="54" rx="8" fill="#c8a04a"/>
-  <!-- NAQA text -->
-  <text x="256" y="444" font-family="Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="14" fill="#c8a04a" text-anchor="middle" opacity="0.95">NAQA</text>
-  <!-- Arabic subtitle -->
-  <text x="256" y="490" font-family="Arial,sans-serif" font-size="26" fill="#c8a04a" text-anchor="middle" opacity="0.6">ناقة</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="512" height="512">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35c3d4"/><stop offset=".75" stop-color="#c4f3ec"/></linearGradient></defs>
+  <rect width="192" height="192" fill="url(#sky)"/>
+  <circle cx="134" cy="62" r="25" fill="#fffbe0"/>
+  <path fill="#ffe27a" d="M0 122C40 98 72 106 104 114s60-10 88-2v80H0Z"/>
+  <path fill="#ffcf33" d="M0 146c52 6 84-18 124-8s50 4 68-2v56H0Z"/>
+  <g transform="translate(36 56) scale(.6)">
+    <path fill="none" stroke="#241813" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M52 92 46 118 50 153M126 90 132 118 129 153"/>
+    <path fill="#3b2a22" d="M27 78C28 62 44 57 58 55 70 53 76 27 92 27s21 25 33 31c10 4 18 0 22-11 4-12 5-22 12-28 5-5 12-6 19-3l13 6c5 2 5 9-1 10l-14 1c-6 1-7 5-9 12-4 17-11 38-28 46-12 6-28 8-42 8-20 0-38 0-52-6-11-4-18-8-18-15ZM160 20l-5-9 11 5z"/>
+    <path fill="none" stroke="#3b2a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M40 88 34 118 38 153M114 92 118 120 115 153"/>
+    <path fill="none" stroke="#3b2a22" stroke-width="4" stroke-linecap="round" d="M28 74c-7 8-8 18-7 30"/>
+    <path fill="#d3134a" d="M60 57c10-3 17-32 32-32 16 0 20 26 33 33l-4 26c-18 7-42 7-58 1z"/>
+    <path fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6 5" d="M62 70c20 7 42 7 61 0"/>
+  </g>
 </svg>

@@ -1,9 +1,9 @@
-# NAQA (ناقة) — AI Smart Farming Assistant
+# Ezba (عزبة) — AI Smart Farming Assistant
 
 > Bilingual AI-powered dashboard for camel herd and date palm grove management in Al Dhafra, UAE.
 
 **Tatweer Hackathon 2026 · Challenge 5 — Free Choice**
-🌐 **Live Demo: https://naqa-tatweer.onrender.com**
+🌐 **Live Demo: https://ezba-app.onrender.com**
 
 ---
 
@@ -17,7 +17,7 @@ Camel farming is the primary livelihood for thousands of families across the Al 
 
 ## Solution
 
-NAQA (Arabic: ناقة, meaning "she-camel") is a bilingual PWA that runs in any browser — no app store, no installation. It combines on-device AI diagnosis, real-time herd management, and an expert AI chatbot into one tool built specifically for this community.
+Ezba (Arabic: عزبة, the Emirati word for a desert farm where camels are kept) is a bilingual PWA that runs in any browser — no app store, no installation. It combines on-device AI diagnosis, real-time herd management, and an expert AI chatbot into one tool built specifically for this community.
 
 ### Core Features
 
@@ -90,7 +90,7 @@ NAQA (Arabic: ناقة, meaning "she-camel") is a bilingual PWA that runs in any
 ## How to Run
 
 ### Option 1 — Live (no setup)
-Open **https://naqa-dhafra.onrender.com** in any browser.
+Open **https://ezba-app.onrender.com** in any browser.
 > Note: Free tier cold start may take 30–60 seconds on first load.
 
 ### Option 2 — Local

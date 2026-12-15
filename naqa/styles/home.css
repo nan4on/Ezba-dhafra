@@ -54,7 +54,7 @@
 
 /* ---------- Top bar ---------- */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding-block: 14px 0; }
-.topbar-brand { font-size: 20px; font-weight: 700; }
+.topbar-brand { min-height: 44px; padding: 0; background: none; border: none; color: inherit; font-size: 20px; font-weight: 700; }
 .pill {
   min-height: 44px; padding: 0 16px; border: none; border-radius: 22px;
   background: var(--surface-2); color: var(--ink); font-weight: 500; font-size: 15px;

@@ -1,10 +1,10 @@
 @echo off
-title NAQA Server
+title Ezba Server
 cd /d "%~dp0"
 
 echo.
 echo  =============================
-echo   NAQA Smart Farming Assistant
+echo   Ezba Smart Farming Assistant
 echo  =============================
 echo.
 echo  Starting local server on http://localhost:5173

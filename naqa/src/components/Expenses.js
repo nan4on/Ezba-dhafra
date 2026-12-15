@@ -53,7 +53,7 @@ export function Expenses({ scope }) {
     const lines = monthly.map((e) => `${formatDate(e.date)}  ${e.category.padEnd(10)} AED ${String(e.amount).padStart(7)}  ${labelFor(e)}${e.notes ? " — " + e.notes : ""}`);
     const cats = byCategory(monthly).map((c) => `  ${c.category.padEnd(10)} AED ${c.amount}`).join("\n");
     const text =
-      `NAQA - ${farm}\n${scope === "camel" ? "Camel Farm" : "Palm Farm"} Expenses - ${now}\n` +
+      `Ezba - ${farm}\n${scope === "camel" ? "Camel Farm" : "Palm Farm"} Expenses - ${now}\n` +
       `${"=".repeat(54)}\n` + (lines.join("\n") || "(no expenses this month)") +
       `\n${"-".repeat(54)}\nBy category:\n${cats}\n${"-".repeat(54)}\nTOTAL: AED ${monthTotal}\n`;
     const w = window.open("", "_blank", "width=640,height=720");

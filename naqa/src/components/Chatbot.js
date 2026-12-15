@@ -1,6 +1,6 @@
 // Context-aware chatbot drawer.
-// Persona depends on the active farm: Camel Expert / Palm Expert / NAQA Assistant.
-// Sends messages to the NAQA backend (FastAPI on :8000); falls back to Gemini if Ollama is unavailable.
+// Persona depends on the active farm: Camel Expert / Palm Expert / Ezba Assistant.
+// Sends messages to the Ezba backend (FastAPI on :8000); falls back to Gemini if Ollama is unavailable.
 import { html, useState, useRef, useEffect, Fragment } from "../core/html.js";
 import { Chat, Send, X } from "./Icons.js";
 import { useStore } from "../core/store.js";
@@ -8,7 +8,7 @@ import { useStore } from "../core/store.js";
 const PERSONA = {
   camel: { en: "Camel Expert", ar: "خبير الإبل", color: "var(--terracotta)" },
   palm: { en: "Palm Expert", ar: "خبير النخيل", color: "var(--palm)" },
-  home: { en: "NAQA Assistant", ar: "مساعد ناقة", color: "var(--palm)" },
+  home: { en: "Ezba Assistant", ar: "مساعد عزبة", color: "var(--palm)" },
 };
 
 const SUGGESTIONS = {
@@ -23,7 +23,7 @@ const SUGGESTIONS = {
     ["When to fertilise Khalas?", "متى أسمّد الخلاص؟"],
   ],
   home: [
-    ["What can NAQA do?", "ماذا يفعل ناقة؟"],
+    ["What can Ezba do?", "ماذا تفعل عزبة؟"],
     ["Today's weather advice?", "نصيحة الطقس اليوم؟"],
     ["How do I add a new animal?", "كيف أضيف حيواناً؟"],
   ],
@@ -112,7 +112,7 @@ export function Chatbot({ farmType }) {
           <span class="avatar" style=${{ background: persona.color, width: "38px", height: "38px" }}><${Chat} size=${18} /></span>
           <div class="grow">
             <div style=${{ fontWeight: 800 }}>${t(persona.en, persona.ar)}</div>
-            <div class="muted" style=${{ fontSize: "12px" }}>${t("Demo · NAQA Assistant", "تجريبي · مساعد ناقة")}</div>
+            <div class="muted" style=${{ fontSize: "12px" }}>${t("Demo · Ezba Assistant", "تجريبي · مساعد عزبة")}</div>
           </div>
           <button class="btn btn-ghost btn-icon" onClick=${() => setOpen(false)} aria-label="Close"><${X} size=${18} /></button>
         </div>

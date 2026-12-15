@@ -1,6 +1,6 @@
 {
-  "name": "NAQA - Smart Farm Assistant",
-  "short_name": "NAQA",
+  "name": "Ezba - Smart Farm Assistant",
+  "short_name": "Ezba",
   "description": "Smart camel and palm farming dashboard for UAE farmers",
   "start_url": "/",
   "display": "standalone",

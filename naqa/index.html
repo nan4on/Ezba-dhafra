@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#35c3d4" />
-  <title>NAQA · ناقة — Smart Farming Assistant</title>
-  <meta name="description" content="NAQA — bilingual smart farming assistant for date palms and camel herds in Al Dhafra, UAE." />
+  <title>Ezba · عزبة — Smart Farming Assistant</title>
+  <meta name="description" content="Ezba — bilingual smart farming assistant for date palms and camel herds in Al Dhafra, UAE." />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
 
@@ -16,6 +16,11 @@
 
   <link rel="stylesheet" href="./styles/theme.css" />
   <link rel="stylesheet" href="./styles/home.css" />
+  <link rel="stylesheet" href="./styles/intro.css" />
+  <script>
+    // The start page opens at night, so the loading screen matches it.
+    try { if (!location.hash && !sessionStorage.getItem("naqa.intro")) document.documentElement.classList.add("first"); } catch (e) {}
+  </script>
 
   <!-- QR code generator (real scannable codes) — exposes window.QRCode -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -37,8 +42,8 @@
   <div id="root">
     <!-- Lightweight boot splash while ES modules load from CDN -->
     <div class="boot-splash">
-      <div class="boot-logo">ناقة</div>
-      <div class="boot-sub">NAQA · loading…</div>
+      <div class="boot-logo">عزبة</div>
+      <div class="boot-sub">Ezba · loading…</div>
     </div>
   </div>
 
@@ -48,14 +53,14 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('/sw.js')
-          .then(function (reg) { console.log('[NAQA] SW registered, scope:', reg.scope); })
-          .catch(function (err) { console.warn('[NAQA] SW registration failed:', err); });
+          .then(function (reg) { console.log('[Ezba] SW registered, scope:', reg.scope); })
+          .catch(function (err) { console.warn('[Ezba] SW registration failed:', err); });
         // Save the camel model for offline use, after the page itself is ready.
         navigator.serviceWorker.ready.then(function (reg) { reg.active.postMessage('cache-heavy'); });
       });
     }
   </script>
-  <noscript style="padding:2rem;display:block;font-family:sans-serif">NAQA requires JavaScript enabled.</noscript>
+  <noscript style="padding:2rem;display:block;font-family:sans-serif">Ezba requires JavaScript enabled.</noscript>
 
 </body>
 </html>

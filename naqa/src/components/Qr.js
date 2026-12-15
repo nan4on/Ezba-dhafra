@@ -42,7 +42,7 @@ export function QrCode({ type, id, label, name, tag, size = 128 }) {
     if (!data) return;
     const a = document.createElement("a");
     a.href = data;
-    a.download = `NAQA-${type}-${(tag || name || id).toString().replace(/\s+/g, "_")}.png`;
+    a.download = `Ezba-${type}-${(tag || name || id).toString().replace(/\s+/g, "_")}.png`;
     document.body.appendChild(a); a.click(); a.remove();
   }
 
@@ -51,7 +51,7 @@ export function QrCode({ type, id, label, name, tag, size = 128 }) {
     const farm = (settings && settings.farmName) || "My Farm";
     const w = window.open("", "_blank", "width=420,height=320");
     if (!w) return;
-    w.document.write(`<!DOCTYPE html><html><head><title>NAQA Label</title>
+    w.document.write(`<!DOCTYPE html><html><head><title>Ezba Label</title>
       <style>
         @page { size: 85.6mm 54mm; margin: 0; }
         * { box-sizing: border-box; }
@@ -67,7 +67,7 @@ export function QrCode({ type, id, label, name, tag, size = 128 }) {
       <div class="label">
         <div class="qr">${data ? `<img src="${data}" />` : ""}</div>
         <div class="info">
-          <div class="brand">NAQA · ناقة</div>
+          <div class="brand">Ezba · عزبة</div>
           <div class="nm">${name || id}</div>
           <div class="meta">${tag ? "#" + tag : ""} · ${type === "camel" ? "Camel" : "Palm tree"}</div>
           <div class="farm">${farm}</div>
