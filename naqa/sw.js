@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v5';
+const CACHE = 'naqa-v6';
 
 // Pre-cache the full app shell on install.
 // Uses Promise.allSettled so one slow/missing file never blocks the SW.
@@ -97,20 +97,25 @@ self.addEventListener('install', evt => {
     caches.open(CACHE).then(cache =>
       // allSettled: individual failures are tolerated (e.g. large model files
       // on a slow connection won't abort the whole install)
-      Promise.allSettled(SHELL.map(url => cache.add(url)))
+      // cache: 'reload' skips the browser's own HTTP cache. Without it an update
+      // can save old CSS or HTML next to new code, which breaks the page.
+      Promise.allSettled(SHELL.map(url => cache.add(new Request(url, { cache: 'reload' }))))
     )
   );
 });
 
 // ── Activate ──────────────────────────────────────────────────────────────────
 self.addEventListener('activate', evt => {
-  evt.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim()) // take control of open tabs immediately
-  );
+  evt.waitUntil((async () => {
+    const old = (await caches.keys()).filter(k => k !== CACHE);
+    await Promise.all(old.map(k => caches.delete(k)));
+    await self.clients.claim(); // take control of open tabs immediately
+    // After an update, reload open tabs once so nobody stays on the old version.
+    if (old.length) {
+      const tabs = await self.clients.matchAll({ type: 'window' });
+      tabs.forEach(tab => tab.navigate(tab.url).catch(() => {}));
+    }
+  })());
 });
 
 // ── Fetch ─────────────────────────────────────────────────────────────────────
