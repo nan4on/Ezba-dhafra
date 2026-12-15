@@ -1,4 +1,16 @@
-const CACHE = 'naqa-v6';
+const CACHE = 'naqa-v9';
+
+// Camel model + its runtime (~17 MB). They rarely change, so they live in their
+// own cache and an app update only has to download the small files below.
+// Bump this name only when one of these files changes.
+const HEAVY_CACHE = 'naqa-heavy-v1';
+const HEAVY = [
+  '/vendor/ort.min.js',
+  '/vendor/ort-wasm-simd-threaded.mjs',
+  '/vendor/ort-wasm-simd-threaded.wasm',
+  '/models/camel/labels.json',
+  '/models/camel/camel_triage_model.onnx',
+];
 
 // Pre-cache the full app shell on install.
 // Uses Promise.allSettled so one slow/missing file never blocks the SW.
@@ -67,6 +79,7 @@ const SHELL = [
   '/src/utils/helpers.js',
   '/src/utils/palmModel.js',
   '/src/utils/passport.js',
+  '/src/utils/photoCheck.js',
   '/src/utils/qrgen.js',
   '/src/utils/seed.js',
   '/src/utils/summary.js',
@@ -76,18 +89,6 @@ const SHELL = [
   '/src/utils/whatsapp.js',
   '/src/utils/yieldPredict.js',
   '/src/utils/jobs.js',
-  // Vendor (ONNX Runtime — bundled for offline camel model)
-  '/vendor/ort.min.js',
-  '/vendor/ort-wasm-simd-threaded.mjs',
-  '/vendor/ort-wasm-simd-threaded.wasm',
-  // AI model files
-  '/models/camel/labels.json',
-  '/models/camel/camel_triage_model.onnx',
-  '/models/palm/labels.json',
-  '/models/palm/model.json',
-  '/models/palm/group1-shard1of3.bin',
-  '/models/palm/group1-shard2of3.bin',
-  '/models/palm/group1-shard3of3.bin',
 ];
 
 // ── Install ───────────────────────────────────────────────────────────────────
@@ -95,8 +96,7 @@ self.addEventListener('install', evt => {
   self.skipWaiting(); // activate immediately, don't wait for old SW to die
   evt.waitUntil(
     caches.open(CACHE).then(cache =>
-      // allSettled: individual failures are tolerated (e.g. large model files
-      // on a slow connection won't abort the whole install)
+      // allSettled: one slow or missing file won't abort the whole install
       // cache: 'reload' skips the browser's own HTTP cache. Without it an update
       // can save old CSS or HTML next to new code, which breaks the page.
       Promise.allSettled(SHELL.map(url => cache.add(new Request(url, { cache: 'reload' }))))
@@ -107,13 +107,32 @@ self.addEventListener('install', evt => {
 // ── Activate ──────────────────────────────────────────────────────────────────
 self.addEventListener('activate', evt => {
   evt.waitUntil((async () => {
-    const old = (await caches.keys()).filter(k => k !== CACHE);
+    const old = (await caches.keys()).filter(k => k !== CACHE && k !== HEAVY_CACHE);
+    // Keep big files an older version already downloaded.
+    const heavy = await caches.open(HEAVY_CACHE);
+    for (const url of HEAVY) {
+      if (await heavy.match(url)) continue;
+      const hit = await caches.match(url);
+      if (hit) await heavy.put(url, hit);
+    }
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim(); // take control of open tabs immediately
     // After an update, reload open tabs once so nobody stays on the old version.
     if (old.length) {
       const tabs = await self.clients.matchAll({ type: 'window' });
       tabs.forEach(tab => tab.navigate(tab.url).catch(() => {}));
+    }
+  })());
+});
+
+// ── Big files ─────────────────────────────────────────────────────────────────
+// The page asks for these once it has loaded, so they never hold up an update.
+self.addEventListener('message', evt => {
+  if (evt.data !== 'cache-heavy') return;
+  evt.waitUntil((async () => {
+    const heavy = await caches.open(HEAVY_CACHE);
+    for (const url of HEAVY) {
+      if (!(await heavy.match(url))) await heavy.add(url).catch(() => {});
     }
   })());
 });
@@ -151,7 +170,7 @@ async function cacheFirst(request) {
   try {
     const response = await fetch(request);
     if (response.ok || response.type === 'opaque') {
-      const cache = await caches.open(CACHE);
+      const cache = await caches.open(HEAVY.includes(new URL(request.url).pathname) ? HEAVY_CACHE : CACHE);
       cache.put(request, response.clone());
     }
     return response;

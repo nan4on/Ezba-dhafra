@@ -23,8 +23,8 @@ NAQA (Arabic: ناقة, meaning "she-camel") is a bilingual PWA that runs in any
 
 | Feature | Detail |
 |---|---|
-| 🐪 Camel AI Diagnosis | ONNX model (5.6 MB) runs fully on-device via ONNX Runtime Web — no internet needed |
-| 🌴 Palm AI Diagnosis | MobileNetV2 model served via FastAPI backend, 99.2% confidence on test images |
+| 🐪 Camel AI Diagnosis | ONNX model (5.6 MB) runs on-device via ONNX Runtime Web, with an online second check of the photo (Qwen 3.8 27B via Groq) |
+| 🌴 Palm AI Diagnosis | MobileNetV2 model served via FastAPI backend, with the same online second check |
 | 🤖 AI Farming Chatbot | GPT-OSS 120B via Groq — expert in UAE camel diseases, palm diseases, Al Dhafra climate |
 | 📊 Herd Management | Health scores (0–100), weight trending, vaccine reminders, breeding calendar |
 | 🌾 Grove Management | Harvest predictions, irrigation schedules, daily care checklists |
@@ -76,6 +76,7 @@ NAQA (Arabic: ناقة, meaning "she-camel") is a bilingual PWA that runs in any
 | Frontend | React 18 (CDN, no build step), htm, vanilla CSS |
 | AI — Camel | ONNX Runtime Web, camel_triage_model.onnx (5.6 MB) |
 | AI — Palm | FastAPI + ONNX Runtime (Python), MobileNetV2 converted via tf2onnx |
+| AI — Photo check | Groq API, Qwen 3.8 27B: rejects wrong or unclear photos, lists visible signs |
 | AI — Chatbot | Groq API, GPT-OSS 120B |
 | Weather | Open-Meteo API (no key, no cost) |
 | Alerts | CallMeBot WhatsApp API |

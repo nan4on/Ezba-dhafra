@@ -1,55 +1,57 @@
-import { html, useState, useRef, useEffect } from "../core/html.js";
+import { html, useState, useEffect } from "../core/html.js";
 import { useStore } from "../core/store.js";
+import { shrinkPhoto } from "../utils/photoCheck.js";
 import { runDiagnosisModel, preloadPalmModel, preloadCamelModel } from "../utils/diagnosis.js";
-import { Camera, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
-
-const sevTone = { low: "info", medium: "warn", high: "danger" };
+import { Camera, Image as Gallery, Camel, Palm, Check, AlertTriangle, FileText } from "./Icons.js";
 
 export function DiagnosisResult({ result }) {
   const { t } = useStore();
   const pct = Math.round((result.confidence || 0) * 100);
-  const healthy = !result.vetRequired && (result.concerns || []).length === 0;
+  const healthy = !result.unsure && !result.vetRequired && (result.concerns || []).length === 0;
+  const signs = t(result.signs || [], result.signsAr || result.signs || []);
   const rec = t(
     result.recommendation || "",
     result.recommendationAr || result.recommendation || ""
   );
   return html`<div class="card stack gap-12 fade-in">
     <div class="row gap-12" style=${{ alignItems: "center" }}>
-      <span class="avatar" style=${{ background: healthy ? "var(--palm)" : "var(--terracotta)", width: "44px", height: "44px" }}>
+      <span class="avatar" style=${{ background: healthy ? "var(--palm)" : result.unsure ? "var(--ink-soft)" : "var(--sadu)", width: "44px", height: "44px" }}>
         ${healthy ? html`<${Check} size=${22} />` : html`<${AlertTriangle} size=${22} />`}
       </span>
       <div class="grow">
-        <div class="muted" style=${{ fontSize: "12.5px" }}>${t("Diagnosis result", "نتيجة التشخيص")}</div>
-        <div style=${{ fontWeight: 800, fontSize: "20px", fontFamily: "var(--font-head)" }}>${result.condition}</div>
+        <div class="muted" style=${{ fontSize: "12.5px" }}>${t("Scan result", "نتيجة الفحص")}</div>
+        <div style=${{ fontWeight: 800, fontSize: "20px", fontFamily: "var(--font-head)" }}>${t(result.condition, result.conditionAr || result.condition)}</div>
       </div>
     </div>
 
-    <div class="stack gap-4">
+    ${result.confidence != null && html`<div class="stack gap-4">
       <div class="row between" style=${{ fontSize: "13px" }}>
         <span class="muted">${t("Confidence", "نسبة الثقة")}</span>
         <span style=${{ fontWeight: 700 }}>${pct}%</span>
       </div>
       <div class="conf-bar"><span style=${{ width: pct + "%" }}></span></div>
-    </div>
+    </div>`}
 
-    ${(result.concerns || []).length > 0 &&
-      html`<div class="stack gap-8">
-        <div class="muted" style=${{ fontSize: "13px", fontWeight: 600 }}>${t("Concerns", "ملاحظات")}</div>
-        ${result.concerns.map(
-          (c, i) => html`<div key=${i} class="row between" style=${{ padding: "8px 12px", background: "var(--surface-2)", borderRadius: "10px" }}>
-            <span style=${{ fontWeight: 600 }}>${c.name}</span>
-            <span class=${`badge ${sevTone[c.severity] || "info"}`}>${t(c.severity, c.severity)}</span>
-          </div>`
-        )}
+    ${(signs.length > 0 || result.cause) &&
+      html`<div class="stack gap-4">
+        <div class="muted" style=${{ fontSize: "13px" }}>${t("Seen in the photo", "ما يظهر في الصورة")}</div>
+        ${signs.length > 0 && html`<ul style=${{ margin: 0, paddingInlineStart: "20px", lineHeight: 1.6 }}>${signs.map((x, i) => html`<li key=${i}>${x}</li>`)}</ul>`}
+        ${result.cause && html`<div>${t("Possible cause", "السبب المحتمل")}: <b>${t(result.cause, result.causeAr || result.cause)}</b></div>`}
       </div>`}
 
     <div style=${{ background: "var(--surface-2)", borderRadius: "10px", padding: "12px 14px" }}>
-      <div class="muted" style=${{ fontSize: "12.5px", marginBlockEnd: "2px" }}>${t("Recommendation", "التوصية")}</div>
+      <div class="muted" style=${{ fontSize: "13px", marginBlockEnd: "2px" }}>${t("Recommendation", "التوصية")}</div>
       <div>${rec}</div>
     </div>
 
     ${result.vetRequired &&
-      html`<div class="vet-banner"><${AlertTriangle} size=${18} /> ${t("Vet visit required", "زيارة بيطرية مطلوبة")}</div>`}
+      html`<div class="vet-banner"><${AlertTriangle} size=${18} /> ${t("Expert visit needed", "زيارة مختص مطلوبة")}</div>`}
+
+    ${!result.unsure && html`<div class="muted" style=${{ fontSize: "13px" }}>${result.checks === "vision"
+      ? t("Based on the online photo check. Our trained palm model disagreed. Not an expert's diagnosis.", "بناءً على فحص الصورة عبر الإنترنت. لم يتفق معه نموذجنا المدرّب للنخيل. ليست تشخيصاً من مختص.")
+      : result.checks === "both"
+      ? t("Checked twice: our trained model and an online photo check. Not a vet's diagnosis.", "فُحصت مرتين: نموذجنا المدرّب وفحص الصورة عبر الإنترنت. ليست تشخيصاً بيطرياً.")
+      : t("Our trained model only, so treat it as a hint. The online photo check wasn't available, try again in a minute.", "نموذجنا المدرّب فقط، فاعتبرها إشارة أولية. فحص الصورة عبر الإنترنت غير متاح، حاول بعد دقيقة.")}</div>`}
   </div>`;
 }
 
@@ -62,7 +64,6 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
-  const inputRef = useRef(null);
   const Icon = type === "camel" ? Camel : Palm;
 
   // Start downloading TF.js + model weights as soon as the diagnosis card is
@@ -80,24 +81,25 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   function pick(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    const fail = () => setError(t("This photo couldn't be opened. Try another one, or a screenshot of it.", "تعذّر فتح هذه الصورة. جرّب صورة أخرى أو لقطة شاشة لها."));
+    setResult(null);
+    setSaved(false);
+    setError(null);
+    onResult && onResult(null);
     const reader = new FileReader();
-    reader.onload = () => {
-      setImage(reader.result);
-      setResult(null);
-      setSaved(false);
-      setError(null);
-    };
+    // Shrink straight away: phone photos are huge, and this also turns HEIC into JPEG.
+    reader.onload = () => shrinkPhoto(reader.result, 1600).then(setImage).catch(fail);
+    reader.onerror = fail;
     reader.readAsDataURL(file);
   }
 
   async function run() {
-    if (!image) { inputRef.current && inputRef.current.click(); return; }
     setBusy(true);
     setError(null);
     try {
       const r = await runDiagnosisModel(image, type);
       setResult(r);
-      onResult && onResult(r, image);
+      onResult && onResult(r.unsure ? null : r, image);
     } catch (e) {
       const msg = e.message || "";
       const isModelMissing =
@@ -122,23 +124,30 @@ export function DiagnosisTool({ type, onSave, onResult }) {
     setBusy(false);
   }
 
+  // A real file input inside each label, so the phone opens the picker itself.
+  // "capture" goes straight to the camera; without it you can pick a saved photo.
+  const fileInput = (props) => html`<input class="file-input" type="file" accept="image/*" disabled=${busy}
+    onClick=${(e) => { e.target.value = ""; }} onChange=${pick} ...${props} />`;
+
   return html`<div class="stack gap-12">
     ${image
       ? html`<img class="diag-preview" src=${image} alt="preview" />`
-      : html`<button type="button" class="diag-drop" onClick=${() => inputRef.current && inputRef.current.click()}>
+      : html`<label class="diag-drop">
+          ${fileInput()}
           <${Camera} size=${30} />
-          <div style=${{ fontWeight: 700 }}>${t("Take or upload a photo", "التقط أو ارفع صورة")}</div>
+          <div style=${{ fontWeight: 700 }}>${t("Add a photo", "أضف صورة")}</div>
           <div style=${{ fontSize: "13px" }}>${t(type === "camel" ? "Capture the camel clearly" : "Capture the affected fronds/trunk", type === "camel" ? "صوّر الناقة بوضوح" : "صوّر السعف/الجذع المصاب")}</div>
-        </button>`}
-
-    <input ref=${inputRef} type="file" accept="image/*" capture="environment" style=${{ display: "none" }} onChange=${pick} />
+        </label>`}
 
     <div class="row gap-8">
-      ${image && html`<button class="btn btn-ghost" onClick=${() => inputRef.current && inputRef.current.click()}><${Camera} size=${16} /> ${t("Retake", "إعادة")}</button>`}
-      <button class="btn btn-primary grow" disabled=${busy} onClick=${run}>
-        <${Icon} size=${16} /> ${busy ? t("Analyzing…", "جارٍ التحليل…") : t("Run Diagnosis", "تشغيل التشخيص")}
-      </button>
+      <label class="btn btn-ghost grow">${fileInput({ capture: "environment" })}<${Camera} size=${16} /> ${t("Camera", "الكاميرا")}</label>
+      <label class="btn btn-ghost grow">${fileInput()}<${Gallery} size=${16} /> ${t("Gallery", "المعرض")}</label>
     </div>
+    ${image && html`<button class="btn btn-primary btn-block" disabled=${busy} onClick=${run}>
+      <${Icon} size=${16} /> ${busy ? t("Analyzing…", "جارٍ التحليل…") : t("Run Diagnosis", "تشغيل التشخيص")}
+    </button>`}
+
+    <div class="muted" style=${{ fontSize: "13px" }}>${t("Photos are sent to an online AI service (Groq) for a second check.", "تُرسل الصور إلى خدمة ذكاء اصطناعي عبر الإنترنت (Groq) لفحص إضافي.")}</div>
 
     ${error && html`<div class="vet-banner" style=${{ background: "var(--danger-bg)", color: "var(--danger)" }}>
       <${AlertTriangle} size=${18} /> ${error}
@@ -146,7 +155,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
 
     ${result && html`<${DiagnosisResult} result=${result} />`}
 
-    ${result && onSave &&
+    ${result && !result.unsure && onSave &&
       html`<button class="btn btn-accent" disabled=${saved} onClick=${() => { onSave(result); setSaved(true); }}>
         <${FileText} size=${16} /> ${saved ? t("Saved to health log ✓", "حُفظ في السجل ✓") : t("Save to health log", "حفظ في السجل الصحي")}
       </button>`}

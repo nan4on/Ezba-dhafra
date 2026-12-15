@@ -30,7 +30,8 @@ export async function runPalmInference(imageDataUrl) {
   const isHealthy = data.label === "Healthy";
 
   return {
-    condition: data.label,
+    condition: isHealthy ? "Looks healthy" : "Signs of disease",
+    conditionAr: isHealthy ? "تبدو سليمة" : "علامات مرض",
     confidence: data.confidence,
     concerns: isHealthy ? [] : [{ name: data.label, severity: "high" }],
     recommendation: data.advice,

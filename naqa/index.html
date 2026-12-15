@@ -50,6 +50,8 @@
         navigator.serviceWorker.register('/sw.js')
           .then(function (reg) { console.log('[NAQA] SW registered, scope:', reg.scope); })
           .catch(function (err) { console.warn('[NAQA] SW registration failed:', err); });
+        // Save the camel model for offline use, after the page itself is ready.
+        navigator.serviceWorker.ready.then(function (reg) { reg.active.postMessage('cache-heavy'); });
       });
     }
   </script>
