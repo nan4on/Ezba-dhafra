@@ -1,12 +1,12 @@
 // Start page: the sun rises over the Liwa dunes and a small caravan walks in.
-// It covers the home screen, whose dunes are the same drawing, so opening the
-// farm simply settles this scene into the dashboard.
+// It covers the home screen, whose dunes are the same drawing, so when the
+// sunrise ends the scene settles into the dashboard. A tap or key skips ahead.
 import { html, useState, useEffect, useRef } from "../core/html.js";
 import { useStore } from "../core/store.js";
 import { CamelArt, PalmArt, Dunes } from "../components/Art.js";
-import { Scan } from "../components/Icons.js";
 
 const KEY = "naqa.intro"; // once per visit, so a refresh goes straight to the farm
+const PLAY_MS = 4800; // the sunrise in intro.css takes about 4.2s
 const LEAVE_MS = 900;
 
 export function shouldShowIntro() {
@@ -16,26 +16,32 @@ export function shouldShowIntro() {
 const STARS = [[8, 9], [17, 22], [26, 6], [34, 17], [43, 10], [57, 5], [63, 20], [72, 11], [81, 24], [90, 7], [94, 18], [49, 27], [12, 33], [87, 35]];
 
 export function Intro({ onDone }) {
-  const { t, lang, setLang } = useStore();
-  const [leaving, setLeaving] = useState(null); // where to go next
+  const { t } = useStore();
+  const [leaving, setLeaving] = useState(false);
   const box = useRef(null);
+  const still = useRef(matchMedia("(prefers-reduced-motion: reduce)").matches).current;
 
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
-    if (box.current) box.current.focus({ preventScroll: true }); // keyboard and screen readers start here
-    return () => { document.documentElement.style.overflow = ""; };
+    if (box.current) box.current.focus({ preventScroll: true });
+    const skip = () => setLeaving(true);
+    const timer = setTimeout(skip, still ? 1800 : PLAY_MS);
+    window.addEventListener("keydown", skip);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", skip);
+      document.documentElement.style.overflow = "";
+    };
   }, []);
 
-  function open(to) {
-    if (leaving) return;
+  useEffect(() => {
+    if (!leaving) return;
     try { sessionStorage.setItem(KEY, "1"); } catch {}
-    setLeaving(to);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (to === "scan") onDone("scan", false); // already waiting underneath when this fades
-    setTimeout(() => onDone(to, true), still ? 0 : LEAVE_MS);
-  }
+    const timer = setTimeout(onDone, still ? 0 : LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
 
-  return html`<section ref=${box} tabIndex="-1" class=${`intro ${leaving ? `leaving to-${leaving}` : ""}`} aria-label=${t("Welcome", "مرحباً")}>
+  return html`<section ref=${box} tabIndex="-1" class=${`intro ${leaving ? "leaving" : ""}`} aria-label=${t("Welcome to NAQA", "مرحباً بك في ناقة")} onClick=${() => setLeaving(true)}>
     <div class="intro-night" aria-hidden="true">
       ${STARS.map(([x, y], i) => html`<i key=${i} style=${{ left: x + "%", top: y + "%", animationDelay: (i % 5) * 0.4 + "s" }}></i>`)}
     </div>
@@ -48,14 +54,9 @@ export function Intro({ onDone }) {
       <${CamelArt} breed="Majaheem" />
     </div>
 
-    <button class="pill intro-lang" onClick=${() => setLang(lang === "ar" ? "en" : "ar")}>${lang === "ar" ? "English" : "العربية"}</button>
     <div class="intro-text">
       <h1><span lang="ar">ناقة</span><span lang="en">NAQA</span></h1>
       <p>${t("Every camel. Every palm.\nCared for, every day.", "كل ناقة وكل نخلة،\nفي رعايتك كل يوم.")}</p>
-    </div>
-    <div class="intro-actions">
-      <button class="btn btn-primary" onClick=${() => open("home")}>${t("Open my farm", "افتح مزرعتي")}</button>
-      <button class="btn intro-scan" onClick=${() => open("scan")}><${Scan} size=${20} /> ${t("Scan a photo", "افحص صورة")}</button>
     </div>
   </section>`;
 }

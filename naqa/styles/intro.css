@@ -1,6 +1,6 @@
 /* =========================================================
    Start page. One sunrise on open (about 4s), then still.
-   .leaving shrinks the scene onto the home scene beneath it.
+   Then .leaving shrinks the scene onto the home scene beneath it.
    ========================================================= */
 
 .intro {
@@ -35,7 +35,7 @@
 @keyframes grow { from { transform: scale(0); } }
 
 /* The caravan walks in from the left and stops */
-.caravan { position: absolute; z-index: 2; left: 50%; bottom: max(20%, calc(4.5vh + 78px)); direction: ltr; display: flex; align-items: flex-end; gap: 1.2vh; transform: translateX(-50%); animation: walk-in 4.2s cubic-bezier(0.2, 0.5, 0.4, 1) both; }
+.caravan { position: absolute; z-index: 2; left: 50%; bottom: 13%; direction: ltr; display: flex; align-items: flex-end; gap: 1.2vh; transform: translateX(-50%); animation: walk-in 4.2s cubic-bezier(0.2, 0.5, 0.4, 1) both; }
 .caravan svg { flex: none; height: min(15vh, 23vw, 150px); animation: sway 0.6s ease-in-out 7 alternate; }
 .caravan svg.calf { height: min(9.5vh, 14.5vw, 96px); animation-delay: -0.3s; }
 .caravan .leg { transform-box: fill-box; transform-origin: 50% 0; animation: step 0.6s ease-in-out 7 alternate; }
@@ -45,7 +45,6 @@
 @keyframes step { 0% { transform: rotate(var(--swing)); } 100% { transform: rotate(calc(var(--swing) * -1)); } }
 @keyframes sway { to { transform: translateY(-2px); } }
 
-.intro-lang { position: absolute; z-index: 5; inset-block-start: 14px; inset-inline-end: var(--gut); background: color-mix(in srgb, var(--bg) 85%, transparent); }
 .intro-text { position: absolute; z-index: 4; inset-inline: var(--gut); top: clamp(60px, 9.5vh, 110px); text-align: center; animation: ink-in 3s ease-in-out both, rise 0.9s var(--ease) 0.2s both; }
 .intro-text h1 { display: flex; flex-direction: column; align-items: center; margin: 0; font-weight: 700; }
 .intro-text h1 [lang="ar"] { font-size: clamp(64px, 12vh, 116px); line-height: 1.25; }
@@ -54,20 +53,15 @@
 @keyframes ink-in { 0%, 42% { color: #fff; } 62% { color: var(--ink); } }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 
-.intro-actions { position: absolute; z-index: 4; inset-inline: var(--gut); bottom: calc(4.5vh + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; animation: rise 0.7s var(--ease) 0.7s both; }
-.intro-actions .btn { min-height: 54px; min-width: min(100%, 200px); padding-inline: 26px; font-size: 17px; border-radius: 16px; }
-.intro-actions .btn-primary { background: #06302f; color: #fff; }
-.intro-scan { background: #fff; color: #06302f; }
-@media (max-width: 480px) { .intro-actions .btn { flex: 1 1 100%; } .caravan { bottom: max(21%, calc(4.5vh + 138px)); } }
-@media (max-height: 560px) { .intro-text { top: 12px; } .intro-sun { top: 48%; } .intro-text p { margin-block-start: 4px; } .intro-actions .btn { flex: 0 1 auto; min-height: 46px; } .intro-palms { display: none; } }
+@media (max-height: 560px) { .intro-text { top: 12px; } .intro-sun { top: 48%; } .intro-text p { margin-block-start: 4px; } .intro-palms { display: none; } }
 
 /* ---------- Leaving: settle into the home scene ---------- */
-.intro.leaving { pointer-events: none; animation: gone 0.3s ease-in 0.6s both; }
+.intro.leaving { animation: gone 0.3s ease-in 0.6s both; }
 .intro.leaving > :not(.dunes):not(.intro-night) { transition: opacity 0.3s; opacity: 0; }
-.intro.leaving .intro-text, .intro.leaving .intro-actions { animation: none; }
-.intro.to-home { height: clamp(470px, 64vh, 600px); inset-inline-start: var(--rail); transition: height 0.6s var(--ease), inset-inline-start 0.6s var(--ease); }
+.intro.leaving .intro-text { animation: none; }
+.intro.leaving { height: clamp(470px, 64vh, 600px); inset-inline-start: var(--rail); transition: height 0.6s var(--ease), inset-inline-start 0.6s var(--ease); }
 @keyframes gone { to { opacity: 0; } }
-@media (min-width: 600px) and (max-width: 1099px) { .intro.to-home { height: max(520px, clamp(470px, 64vh, 600px)); } }
+@media (min-width: 600px) and (max-width: 1099px) { .intro.leaving { height: max(520px, clamp(470px, 64vh, 600px)); } }
 @media print { .intro { display: none; } }
 @media (prefers-reduced-motion: reduce) { .intro-night, .intro::after { display: none; } }
 

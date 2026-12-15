@@ -41,6 +41,7 @@ function Shell() {
   const goToProfile = (farm, id) => go(farm === "palm" ? "palm" : "camel", { openId: id });
   const setOpen = (id) => setRoute((r) => ({ ...r, openId: id }));
   const openSOS = () => setSosOpen(true);
+  const playIntro = () => { go("home"); setIntro(true); };
 
   // Every page opens at the top.
   useEffect(() => { window.scrollTo(0, 0); }, [route.visit, route.openId]);
@@ -106,9 +107,9 @@ function Shell() {
     <${Nav} active=${isScan ? "scan" : route.name === "calendar" ? "more" : route.name} onGo=${onNav} />
     <main class="page">
       <${OfflineBanner} />
-      ${route.name !== "home" && html`<div class="container"><${TopBar} onSOS=${openSOS} onBrand=${() => setIntro(true)} /></div>`}
+      ${route.name !== "home" && html`<div class="container"><${TopBar} onSOS=${openSOS} onBrand=${playIntro} /></div>`}
 
-      ${route.name === "home" && html`<${HomePage} weather=${weather} onGoTo=${goToProfile} onGo=${onNav} onAdd=${(f) => go(f, { adding: true })} onSOS=${openSOS} onBrand=${() => setIntro(true)} />`}
+      ${route.name === "home" && html`<${HomePage} weather=${weather} onGoTo=${goToProfile} onGo=${onNav} onAdd=${(f) => go(f, { adding: true })} onSOS=${openSOS} onBrand=${playIntro} />`}
       ${route.name === "camel" && html`<div class="container"><${CamelFarm} key=${route.visit} ...${farmProps} /></div>`}
       ${route.name === "palm" && html`<div class="container"><${PalmFarm} key=${route.visit} ...${farmProps} /></div>`}
       ${isScan && html`<${ScanPage} key=${route.visit} type=${route.name.slice(5)} onType=${(f) => go(`scan-${f}`)}
@@ -123,7 +124,7 @@ function Shell() {
     <div class="fab-wrap"><${Chatbot} farmType=${farmType} /></div>
     <${Toaster} />
     ${!intro && html`<${Onboarding} />`}
-    ${intro && html`<${Intro} onDone=${(to, finished) => { if (finished) setIntro(false); else onNav(to); }} />`}
+    ${intro && html`<${Intro} onDone=${() => setIntro(false)} />`}
     ${sosOpen && html`<${SOSModal} onClose=${() => setSosOpen(false)} />`}
     ${remindersOpen && html`<${RemindersModal} onClose=${() => setRemindersOpen(false)} />`}
     ${settingsOpen && html`<${SettingsModal} onClose=${() => setSettingsOpen(false)} />`}

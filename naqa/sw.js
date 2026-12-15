@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v10';
+const CACHE = 'naqa-v11';
 
 // Camel model + its runtime (~17 MB). They rarely change, so they live in their
 // own cache and an app update only has to download the small files below.
