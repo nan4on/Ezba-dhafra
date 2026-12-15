@@ -5,8 +5,8 @@ export const CAT_AR = {
   Labour: "عمالة", Equipment: "معدات", Other: "أخرى",
 };
 export const CAT_COLOR = {
-  Feed: "#3E7A35", Water: "#2B6F8C", Medicine: "#C4622D", Vaccine: "#9C5BAE",
-  Labour: "#C98A1E", Equipment: "#6B6353", Other: "#8A8A8A",
+  Feed: "#0a8f62", Water: "#14a0b5", Medicine: "#d3134a", Vaccine: "#7a5bd0",
+  Labour: "#c98500", Equipment: "#4c6b69", Other: "#8a9a98",
 };
 
 export function isThisMonth(iso) {

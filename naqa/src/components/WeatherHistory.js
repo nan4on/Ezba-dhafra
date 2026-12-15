@@ -16,8 +16,8 @@ export function WeatherHistory() {
 
   const days = lastNDays(7);
   const heat = highHeatDays(42);
-  const grid = cssVar("--line", "#E5D8B8");
-  const ink = cssVar("--ink-soft", "#6B6353");
+  const grid = cssVar("--line", "#dbe8e6");
+  const ink = cssVar("--ink-soft", "#4c6b69");
 
   const chartData = days.map((e) => ({
     date: e.date,

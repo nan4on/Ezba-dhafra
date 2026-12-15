@@ -1,24 +1,24 @@
 // Root component: state-based router + shared layout chrome
-// (header, alert bar, toasts, onboarding, reminders, settings, footer).
-import { html, useState, useEffect, Fragment } from "./core/html.js";
+// (navigation, top bar, toasts, onboarding, reminders, settings, footer).
+import { html, useState, useEffect } from "./core/html.js";
 import { StoreProvider, useStore } from "./core/store.js";
 import { useWeather } from "./hooks/useWeather.js";
 import { themeForNow } from "./utils/weather.js";
-import { allAlerts } from "./utils/alerts.js";
 import { todayISO } from "./utils/helpers.js";
 import { routeFromHash } from "./utils/deeplink.js";
 import { computeSummary } from "./utils/summary.js";
 import { shouldSendDaily, buildDailyMessage, dispatchWhatsApp, flushWhatsAppQueue } from "./utils/whatsapp.js";
-import { Header } from "./components/Header.js";
-import { AlertBar } from "./components/AlertBar.js";
+import { Nav, TopBar } from "./components/Nav.js";
+import { SOSModal } from "./components/SOSModal.js";
+import { Chatbot } from "./components/Chatbot.js";
 import { OfflineBanner } from "./components/OfflineBanner.js";
-import { FloatingActions } from "./components/FloatingActions.js";
 import { Toaster } from "./components/Toaster.js";
 import { Onboarding } from "./components/Onboarding.js";
 import { RemindersModal } from "./components/Reminders.js";
 import { SettingsModal } from "./components/Settings.js";
 import { Footer } from "./components/Footer.js";
-import { Landing } from "./pages/Landing.js";
+import { HomePage } from "./pages/Home.js";
+import { MorePage } from "./pages/More.js";
 import { CamelFarm } from "./pages/CamelFarm.js";
 import { PalmFarm } from "./pages/PalmFarm.js";
 import { ScanPage } from "./pages/ScanPage.js";
@@ -26,44 +26,37 @@ import { CalendarPage } from "./pages/Calendar.js";
 
 function Shell() {
   const { data: weather } = useWeather();
-  const { camels, palms, dailyCare, reminders, settings, updateSettings, pushToast, justReconnected, theme, setTheme } = useStore();
-  // route: { name, openId, addPrefill } — honour a QR deep link on first load.
-  const [route, setRoute] = useState(() => routeFromHash() || { name: "home", openId: null, addPrefill: null });
+  const { camels, palms, dailyCare, settings, updateSettings, pushToast, justReconnected, theme, setTheme } = useStore();
+  // route: { name, openId, addPrefill, adding, tab } — honour a QR deep link on first load.
+  // `visit` changes on every navigation so a farm page starts fresh from the menu.
+  const [route, setRoute] = useState(() => ({ visit: 0, ...(routeFromHash() || { name: "home" }) }));
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
 
-  const goHome = () => setRoute({ name: "home", openId: null, addPrefill: null });
-  const selectFarm = (f) => setRoute({ name: f, openId: null, addPrefill: null });
-  const goToProfile = (f, id) => setRoute({ name: f || "camel", openId: id, addPrefill: null });
+  const go = (name, extra) => setRoute((r) => ({ name, visit: r.visit + 1, ...extra }));
+  const onNav = (key) => go(key === "scan" ? (route.name === "palm" ? "scan-palm" : "scan-camel") : key);
+  const goToProfile = (farm, id) => go(farm === "palm" ? "palm" : "camel", { openId: id });
   const setOpen = (id) => setRoute((r) => ({ ...r, openId: id }));
-  const openScan = (type) => setRoute({ name: `scan-${type}`, openId: null, addPrefill: null });
-  const openCalendar = () => setRoute({ name: "calendar", openId: null, addPrefill: null });
-  const addToFarm = (type, notes) => setRoute({ name: type, openId: null, addPrefill: notes });
+  const openSOS = () => setSosOpen(true);
+
+  // Every page opens at the top.
+  useEffect(() => { window.scrollTo(0, 0); }, [route.visit, route.openId]);
 
   // Respond to QR deep links arriving while the app is already open.
   useEffect(() => {
-    const onHash = () => { const r = routeFromHash(); if (r) setRoute(r); };
+    const onHash = () => { const r = routeFromHash(); if (r) go(r.name, r); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const isFarm = route.name === "camel" || route.name === "palm";
-  const isScan = route.name === "scan-camel" || route.name === "scan-palm";
-  const farmType = isFarm ? route.name : null;
-  const alertCount = allAlerts({ camels, palms, dailyCare, reminders }).length;
+  const isScan = route.name.startsWith("scan-");
+  const farmType = route.name === "camel" || route.name === "palm" ? route.name : null;
 
-  // On first load: toast due reminders + maybe auto-send the daily WhatsApp.
+  // On first load: maybe auto-send the daily WhatsApp. (Due reminders are
+  // listed with today's jobs on the home page.)
   useEffect(() => {
     const today = todayISO();
-    const due = reminders.filter((r) => r.when && r.when.slice(0, 10) <= today && new Date(r.when) <= new Date());
-    if (due.length)
-      pushToast({
-        tone: "warn",
-        en: due.length === 1 ? `Reminder due: ${due[0].title}` : `${due.length} reminders due today`,
-        ar: due.length === 1 ? `تذكير مستحق: ${due[0].title}` : `${due.length} تذكيرات مستحقة اليوم`,
-        duration: 6000,
-      });
-
     if (shouldSendDaily(settings)) {
       const msg = buildDailyMessage(computeSummary({ camels, palms, dailyCare }));
       dispatchWhatsApp(settings.number, settings.apiKey, msg)
@@ -94,51 +87,41 @@ function Shell() {
       if (!want || want === theme) return;
       setTheme(want);
       pushToast(want === "dark"
-        ? { tone: "info", en: "🌙 Switched to dark mode (sunset in Liwa)", ar: "🌙 تم التحويل للوضع الليلي (غروب ليوا)" }
-        : { tone: "info", en: "☀️ Switched to light mode (sunrise in Liwa)", ar: "☀️ تم التحويل للوضع النهاري (شروق ليوا)" });
+        ? { tone: "info", en: "Switched to dark mode (sunset in Liwa)", ar: "تم التحويل للوضع الليلي (غروب ليوا)" }
+        : { tone: "info", en: "Switched to light mode (sunrise in Liwa)", ar: "تم التحويل للوضع النهاري (شروق ليوا)" });
     }
     check();
     const id = setInterval(check, 10 * 60 * 1000);
     return () => clearInterval(id);
   }, [settings.autoDark, weather, theme]); // eslint-disable-line
 
+  const farmProps = {
+    openId: route.openId, onOpen: setOpen, onBack: () => setOpen(null),
+    addPrefill: route.addPrefill, startAdding: route.adding, startTab: route.tab,
+  };
+
   return html`<div class="app">
-    <div class="desert-bg"></div>
-    <${OfflineBanner} />
+    <${Nav} active=${isScan ? "scan" : route.name === "calendar" ? "more" : route.name} onGo=${onNav} />
+    <main class="page">
+      <${OfflineBanner} />
+      ${route.name !== "home" && html`<div class="container"><${TopBar} onSOS=${openSOS} /></div>`}
 
-    ${route.name === "home"
-      ? html`<${Landing} weather=${weather} onSelectFarm=${selectFarm} onScan=${openScan} onOpenSettings=${() => setSettingsOpen(true)} onCalendar=${openCalendar} />`
-      : isScan
-      ? html`<${Fragment}>
-          <main>
-            <${ScanPage} type=${route.name === "scan-camel" ? "camel" : "palm"} onAddToFarm=${addToFarm} onBack=${goHome} />
-          </main>
-        <//>`
-      : route.name === "calendar"
-      ? html`<${Fragment}>
-          <main>
-            <${CalendarPage} onBack=${goHome} onGoTo=${goToProfile} />
-          </main>
-        <//>`
-      : html`<${Fragment}>
-          <div class="sticky-top">
-            <${Header} weather=${weather} onHome=${goHome} alertCount=${alertCount} onOpenSettings=${() => setSettingsOpen(true)} onOpenCalendar=${openCalendar} />
-            <div class="container">
-              <${AlertBar} onGoTo=${goToProfile} onOpenReminders=${() => setRemindersOpen(true)} />
-            </div>
-          </div>
-          <main class="container">
-            ${route.name === "camel"
-              ? html`<${CamelFarm} weather=${weather} openId=${route.openId} onOpen=${setOpen} onBack=${() => setOpen(null)} addPrefill=${route.addPrefill} />`
-              : html`<${PalmFarm} weather=${weather} openId=${route.openId} onOpen=${setOpen} onBack=${() => setOpen(null)} addPrefill=${route.addPrefill} />`}
-          </main>
-        <//>`}
+      ${route.name === "home" && html`<${HomePage} weather=${weather} onGoTo=${goToProfile} onGo=${onNav} onAdd=${(f) => go(f, { adding: true })} onSOS=${openSOS} />`}
+      ${route.name === "camel" && html`<div class="container"><${CamelFarm} key=${route.visit} ...${farmProps} /></div>`}
+      ${route.name === "palm" && html`<div class="container"><${PalmFarm} key=${route.visit} ...${farmProps} /></div>`}
+      ${isScan && html`<${ScanPage} key=${route.visit} type=${route.name.slice(5)} onType=${(f) => go(`scan-${f}`)}
+        onAddToFarm=${(f, notes) => go(f, { addPrefill: notes })} />`}
+      ${route.name === "calendar" && html`<${CalendarPage} onBack=${() => go("more")} onGoTo=${goToProfile} />`}
+      ${route.name === "more" && html`<${MorePage} weather=${weather} onCalendar=${() => go("calendar")}
+        onReminders=${() => setRemindersOpen(true)} onSettings=${() => setSettingsOpen(true)} onExpenses=${(f) => go(f, { tab: "expenses" })} />`}
 
-    <${Footer} home=${route.name === "home"} />
+      <${Footer} home=${route.name === "home"} />
+    </main>
 
-    <${FloatingActions} farmType=${farmType} />
+    <div class="fab-wrap"><${Chatbot} farmType=${farmType} /></div>
     <${Toaster} />
     <${Onboarding} />
+    ${sosOpen && html`<${SOSModal} onClose=${() => setSosOpen(false)} />`}
     ${remindersOpen && html`<${RemindersModal} onClose=${() => setRemindersOpen(false)} />`}
     ${settingsOpen && html`<${SettingsModal} onClose=${() => setSettingsOpen(false)} />`}
   </div>`;

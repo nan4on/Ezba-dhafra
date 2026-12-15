@@ -5,11 +5,12 @@ import { html, useState } from "../core/html.js";
 import { useStore } from "../core/store.js";
 import { calendarEvents, groupByDay, dayStatuses } from "../utils/calendar.js";
 import { todayISO, formatDate } from "../utils/helpers.js";
-import { ArrowLeft, ChevronDown, ChevronUp } from "../components/Icons.js";
+import { ArrowBack } from "../components/Nav.js";
+import { ChevronDown } from "../components/Icons.js";
 
 const WEEK_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const WEEK_AR = ["إث", "ثل", "أر", "خ", "ج", "س", "أح"];
-const STATUS_DOT = { overdue: "var(--danger)", due: "var(--warn)", completed: "var(--ok)" };
+const STATUS_DOT = { overdue: "var(--danger)", due: "var(--sand)", completed: "var(--ok)" };
 
 export function CalendarPage({ onBack, onGoTo }) {
   const { t, lang, camels, palms, reminders } = useStore();
@@ -39,7 +40,7 @@ export function CalendarPage({ onBack, onGoTo }) {
   });
 
   return html`<div class="container page-pad stack gap-16 fade-in" style=${{ maxWidth: "760px" }}>
-    <button class="back-link" onClick=${onBack}><${ArrowLeft} size=${18} /> ${t("Back to home", "العودة للرئيسية")}</button>
+    <button class="back-link" onClick=${onBack}><${ArrowBack} /> ${t("Back", "رجوع")}</button>
 
     <div class="card stack gap-12">
       <div class="row between">
@@ -65,7 +66,7 @@ export function CalendarPage({ onBack, onGoTo }) {
 
       <div class="row gap-12 wrap" style=${{ fontSize: "12px" }}>
         <span class="row gap-4"><span class="cal-dot" style=${{ background: "var(--danger)" }}></span> ${t("Overdue", "متأخر")}</span>
-        <span class="row gap-4"><span class="cal-dot" style=${{ background: "var(--warn)" }}></span> ${t("Due", "مستحق")}</span>
+        <span class="row gap-4"><span class="cal-dot" style=${{ background: "var(--sand)" }}></span> ${t("Due", "مستحق")}</span>
         <span class="row gap-4"><span class="cal-dot" style=${{ background: "var(--ok)" }}></span> ${t("Completed", "مكتمل")}</span>
       </div>
     </div>
@@ -77,7 +78,7 @@ export function CalendarPage({ onBack, onGoTo }) {
         : html`<div class="stack gap-8">
             ${selectedEvents.map((e, i) => html`<div key=${i} class="row gap-10" style=${{ padding: "8px 0", borderBlockEnd: "1px solid var(--line)" }}>
               <span class="cal-dot" style=${{ background: STATUS_DOT[e.status], width: "10px", height: "10px" }}></span>
-              <span class="grow"><span style=${{ fontWeight: 600 }}>${e.title}</span></span>
+              <span class="grow"><span style=${{ fontWeight: 600 }}>${t(e.title, e.titleAr)}</span></span>
               ${e.id ? html`<button class="btn btn-ghost btn-sm" onClick=${() => onGoTo(e.farmType, e.id)}>${t("Open", "فتح")}</button>` : null}
             </div>`)}
           </div>`}

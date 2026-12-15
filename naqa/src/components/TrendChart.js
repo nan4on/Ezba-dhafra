@@ -6,9 +6,9 @@ import {
 import { cssVar, formatDate } from "../utils/helpers.js";
 
 export function TrendChart({ data, xKey = "date", yKey, unit = "", color }) {
-  const stroke = color || cssVar("--palm", "#2D5A27");
-  const grid = cssVar("--line", "#E5D8B8");
-  const ink = cssVar("--ink-soft", "#6B6353");
+  const stroke = color || cssVar("--palm", "#0a7d62");
+  const grid = cssVar("--line", "#dbe8e6");
+  const ink = cssVar("--ink-soft", "#4c6b69");
 
   if (!data || data.length === 0)
     return html`<div class="empty">No data yet.</div>`;

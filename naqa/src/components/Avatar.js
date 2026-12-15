@@ -1,18 +1,17 @@
-// Circular/square avatar that shows an uploaded base64 photo, or a silhouette
-// icon placeholder. PhotoUpload wraps it with a tap-to-upload affordance.
+// Circular/square avatar that shows an uploaded base64 photo, or a drawing of
+// the camel / palm when there is none. PhotoUpload wraps it with a tap-to-upload affordance.
 import { html, useRef } from "../core/html.js";
 import { useStore } from "../core/store.js";
-import { Camel, Palm, Camera } from "./Icons.js";
+import { CamelArt, PalmArt } from "./Art.js";
+import { Camera } from "./Icons.js";
 
-export function Avatar({ photo, type = "camel", size = 64, radius = "50%" }) {
-  const Icon = type === "camel" ? Camel : Palm;
-  const bg = type === "camel" ? "var(--terracotta)" : "var(--palm)";
+export function Avatar({ photo, type = "camel", breed, size = 64, radius = "50%" }) {
   if (photo)
     return html`<span style=${{ width: size + "px", height: size + "px", borderRadius: radius, overflow: "hidden", flex: "none", display: "block", border: "2px solid var(--surface)" }}>
       <img src=${photo} alt="" style=${{ width: "100%", height: "100%", objectFit: "cover" }} />
     </span>`;
-  return html`<span class="avatar" style=${{ background: bg, width: size + "px", height: size + "px", borderRadius: radius }}>
-    <${Icon} size=${size * 0.5} stroke=${1.6} />
+  return html`<span class="avatar" style=${{ background: "var(--sky-2)", width: size + "px", height: size + "px", borderRadius: radius }}>
+    ${type === "camel" ? html`<${CamelArt} breed=${breed} width=${size * 0.72} />` : html`<${PalmArt} width=${size * 0.56} />`}
   </span>`;
 }
 
@@ -38,7 +37,7 @@ function fileToCompressedDataURL(file, max = 320) {
   });
 }
 
-export function PhotoUpload({ photo, type, size = 84, onChange }) {
+export function PhotoUpload({ photo, type, breed, size = 84, onChange }) {
   const { t, pushToast } = useStore();
   const inputRef = useRef(null);
 
@@ -54,7 +53,7 @@ export function PhotoUpload({ photo, type, size = 84, onChange }) {
   }
 
   return html`<div style=${{ position: "relative", width: size + "px", height: size + "px", flex: "none" }}>
-    <${Avatar} photo=${photo} type=${type} size=${size} />
+    <${Avatar} photo=${photo} type=${type} breed=${breed} size=${size} />
     <button type="button" class="photo-btn" title=${t("Upload photo", "رفع صورة")}
       onClick=${() => inputRef.current && inputRef.current.click()}>
       <${Camera} size=${15} />

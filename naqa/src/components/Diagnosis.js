@@ -73,7 +73,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
   }, []);
 
   if (!online)
-    return html`<div class="vet-banner" style=${{ background: "var(--warn-bg)", color: "var(--warn)", borderColor: "#eccb7a" }}>
+    return html`<div class="vet-banner" style=${{ background: "var(--warn-bg)", color: "var(--warn)", borderColor: "transparent" }}>
       <${AlertTriangle} size=${18} /> ${t("Camera diagnosis unavailable offline", "التشخيص بالكاميرا غير متاح بدون اتصال")}
     </div>`;
 
@@ -140,7 +140,7 @@ export function DiagnosisTool({ type, onSave, onResult }) {
       </button>
     </div>
 
-    ${error && html`<div class="vet-banner" style=${{ background: "var(--danger-bg,#fef2f2)", color: "var(--danger,#dc2626)", borderColor: "#fca5a5" }}>
+    ${error && html`<div class="vet-banner" style=${{ background: "var(--danger-bg)", color: "var(--danger)" }}>
       <${AlertTriangle} size=${18} /> ${error}
     </div>`}
 
