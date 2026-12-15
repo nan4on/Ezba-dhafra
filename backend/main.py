@@ -12,7 +12,7 @@ import onnxruntime as ort
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from groq import Groq
+from groq import Groq, RateLimitError
 from PIL import Image
 from pydantic import BaseModel
 
@@ -23,7 +23,9 @@ load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 OLLAMA_URL = "http://localhost:11434/api/chat"
 OLLAMA_MODEL = "llama3.2"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+# Groq retires models now and then; set GROQ_MODEL to switch without a code change.
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+MAX_CONTEXT_CHARS = 12000  # keeps one question inside Groq's free per-minute limit
 
 PALM_ONNX_PATH = Path(__file__).parent.parent / "palm_model.onnx"
 PALM_LABELS = ["Diseased", "Healthy"]
@@ -44,7 +46,8 @@ SYSTEM_PROMPT = (
     "palm diseases (bayoud, dubas bug, black scorch, white scale), UAE desert climate, "
     "local farming practices, and can read farm_context JSON to give personalized advice "
     "about specific animals/trees by name. Always respond in the same language the user "
-    "writes in (Arabic or English). Be concise and practical."
+    "writes in (Arabic or English). Be concise and practical. Write plain text in short "
+    "paragraphs: the chat window cannot show markdown, tables or headings."
 )
 
 app = FastAPI(title="NAQA AI Backend")
@@ -105,9 +108,23 @@ class PalmDiagnoseRequest(BaseModel):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+def slim_context(value: Any) -> Any:
+    """Drop photos and empty fields, and keep only the latest log entries."""
+    if isinstance(value, dict):
+        out = {k: slim_context(v) for k, v in value.items() if k != "photo"}
+        return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+    if isinstance(value, list):
+        if value and all(isinstance(v, dict) and "date" in v for v in value):
+            value = sorted(value, key=lambda v: str(v["date"]))[-3:]
+        return [slim_context(v) for v in value]
+    return value
+
+
 def build_user_message(message: str, farm_context: Any) -> str:
     if farm_context:
-        ctx_str = json.dumps(farm_context, ensure_ascii=False, indent=2)
+        ctx_str = json.dumps(slim_context(farm_context), ensure_ascii=False, separators=(",", ":"))
+        if len(ctx_str) > MAX_CONTEXT_CHARS:
+            ctx_str = ctx_str[:MAX_CONTEXT_CHARS] + " ...(farm list shortened)"
         return f"Farm context (JSON):\n{ctx_str}\n\nUser: {message}"
     return message
 
@@ -142,8 +159,10 @@ async def try_groq(user_message: str) -> str:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
         ],
+        max_completion_tokens=1200,
+        **({"reasoning_effort": "low"} if "gpt-oss" in GROQ_MODEL else {}),
     )
-    return response.choices[0].message.content
+    return (response.choices[0].message.content or "").strip()
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -187,6 +206,8 @@ async def chat(req: ChatRequest):
             )
         try:
             reply = await try_groq(user_message)
+        except RateLimitError:
+            raise HTTPException(status_code=429, detail="The free chat limit was reached. Try again in a minute.")
         except Exception as e:
             raise HTTPException(status_code=502, detail=f"Groq error: {e}")
 
