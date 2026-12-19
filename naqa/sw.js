@@ -1,4 +1,4 @@
-const CACHE = 'naqa-v12';
+const CACHE = 'naqa-v13';
 
 // Camel model + its runtime (~17 MB). They rarely change, so they live in their
 // own cache and an app update only has to download the small files below.
@@ -40,6 +40,7 @@ const SHELL = [
   '/src/pages/Home.js',
   '/src/pages/Intro.js',
   '/src/pages/More.js',
+  '/src/pages/Worker.js',
   // Components
   '/src/components/AdvisoryBanner.js',
   '/src/components/Avatar.js',
@@ -78,6 +79,7 @@ const SHELL = [
   '/src/utils/diagnosis.js',
   '/src/utils/expenses.js',
   '/src/utils/health.js',
+  '/src/utils/workerLink.js',
   '/src/utils/helpers.js',
   '/src/utils/palmModel.js',
   '/src/utils/passport.js',

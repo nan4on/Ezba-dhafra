@@ -11,7 +11,7 @@ import { todayISO, daysBetween } from "../utils/helpers.js";
 import { Dunes, EntityArt } from "../components/Art.js";
 import { JobChip, JobForm } from "../components/Jobs.js";
 import { TopBar } from "../components/Nav.js";
-import { Scan, Clock } from "../components/Icons.js";
+import { Scan, Clock, Users } from "../components/Icons.js";
 
 // Where up to three camels and three palms stand (percent of the scene).
 const CAMEL_SPOTS = [{ x: 21, y: 3, s: 32 }, { x: 76, y: 2, s: 34 }, { x: 50, y: 17, s: 22 }];
@@ -151,6 +151,13 @@ export function HomePage({ weather, onGoTo, onGo, onAdd, onSOS, onBrand }) {
           <h2 class="h2">${t("Something looks wrong?", "لاحظت مشكلة؟")}</h2>
           <p>${t("Take a photo of the camel or palm and let the AI check it.", "صوّر الناقة أو النخلة ودع الذكاء الاصطناعي يفحصها.")}</p>
           <button class="btn" onClick=${() => onGo("scan")}><${Scan} size=${20} /> ${t("Scan now", "افحص الآن")}</button>
+        </section>
+        <section>
+          <h2 class="h2">${t("Workers do the daily care?", "العمال يقومون بالرعاية اليومية؟")}</h2>
+          <p class="muted" style=${{ marginBlock: "6px 12px" }}>${t(
+            "A simple Arabic log for your workers. They mark food and water, report problems with a photo, and send you the day's report on WhatsApp.",
+            "سجل عربي بسيط لعمالك. يسجلون الأكل والماء، ويبلغون عن المشاكل بصورة، ويرسلون لك تقرير اليوم على واتساب.")}</p>
+          <button class="btn btn-ghost" onClick=${() => onGo("worker")}><${Users} size=${20} /> ${t("Open worker log", "افتح سجل العامل")}</button>
         </section>
         <${Upcoming} onGoTo=${onGoTo} />
       </div>
