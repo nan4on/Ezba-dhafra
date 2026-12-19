@@ -487,3 +487,17 @@ html, body { overflow-x: hidden; width: 100%; }
 p, span, label, h1, h2, h3, h4, li, td, th { word-break: break-word; overflow-wrap: break-word; }
 img { max-width: 100%; height: auto; }
 @media (max-width: 600px) { .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; } }
+/* ── Worker mode ───────────────────────────────────────────────── */
+.worker-grid { display: grid; gap: 16px; }
+@media (min-width: 900px) { .worker-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.worker-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding-block: 6px; border-block-end: 1px solid var(--line); }
+.worker-name { font-weight: 700; font-size: 17px; }
+.worker-tick { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; min-height: 52px; padding: 8px 14px;
+  border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.worker-tick.on { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.worker-big { min-height: 58px; font-size: 17px; }
+.worker-photo { display: flex; align-items: flex-end; gap: 10px; }
+.worker-photo img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; }
+.worker-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
+.worker label.btn { cursor: pointer; }
+.worker a.btn { text-decoration: none; }
