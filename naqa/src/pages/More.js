@@ -31,10 +31,11 @@ function Spending({ onExpenses }) {
   </section>`;
 }
 
-export function MorePage({ weather, onCalendar, onReminders, onSettings, onExpenses }) {
+export function MorePage({ weather, onCalendar, onWorker, onReminders, onSettings, onExpenses }) {
   const { t, theme, toggleTheme } = useStore();
   const [contacts, setContacts] = useState(false);
   const rows = [
+    { icon: Users, label: t("Worker daily log", "سجل العامل اليومي"), run: onWorker },
     { icon: Calendar, label: t("Calendar", "التقويم"), run: onCalendar },
     { icon: Clock, label: t("Reminders", "التذكيرات"), run: onReminders },
     { icon: Users, label: t("Vet and farm contacts", "جهات الاتصال البيطرية"), run: () => setContacts(true) },
