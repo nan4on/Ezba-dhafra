@@ -24,6 +24,7 @@ import { CamelFarm } from "./pages/CamelFarm.js";
 import { PalmFarm } from "./pages/PalmFarm.js";
 import { ScanPage } from "./pages/ScanPage.js";
 import { CalendarPage } from "./pages/Calendar.js";
+import { WorkerPage } from "./pages/Worker.js";
 
 function Shell() {
   const { data: weather } = useWeather();
@@ -104,7 +105,7 @@ function Shell() {
   };
 
   return html`<div class="app">
-    <${Nav} active=${isScan ? "scan" : route.name === "calendar" ? "more" : route.name} onGo=${onNav} />
+    <${Nav} active=${isScan ? "scan" : route.name === "calendar" || route.name === "worker" ? "more" : route.name} onGo=${onNav} />
     <main class="page">
       <${OfflineBanner} />
       ${route.name !== "home" && html`<div class="container"><${TopBar} onSOS=${openSOS} onBrand=${playIntro} /></div>`}
@@ -115,8 +116,10 @@ function Shell() {
       ${isScan && html`<${ScanPage} key=${route.visit} type=${route.name.slice(5)} onType=${(f) => go(`scan-${f}`)}
         onAddToFarm=${(f, notes) => go(f, { addPrefill: notes })} />`}
       ${route.name === "calendar" && html`<${CalendarPage} onBack=${() => go("more")} onGoTo=${goToProfile} />`}
-      ${route.name === "more" && html`<${MorePage} weather=${weather} onCalendar=${() => go("calendar")}
+      ${route.name === "more" && html`<${MorePage} weather=${weather} onCalendar=${() => go("calendar")} onWorker=${() => go("worker")}
         onReminders=${() => setRemindersOpen(true)} onSettings=${() => setSettingsOpen(true)} onExpenses=${(f) => go(f, { tab: "expenses" })} />`}
+      ${route.name === "worker" && html`<${WorkerPage} setup=${route.setup}
+        onSetupDone=${() => { history.replaceState(null, "", location.pathname + "#/worker"); setRoute((r) => ({ ...r, setup: null })); }} />`}
 
       <${Footer} home=${route.name === "home"} />
     </main>
