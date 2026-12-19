@@ -32,7 +32,9 @@ export const minimalCamel = ({ id, name }) => ({
 });
 
 // WhatsApp wants the number as digits only, with the country code.
-export const waDigits = (n) => String(n || "").replace(/[^\d]/g, "").replace(/^00/, "");
+// UAE numbers typed the local way (050 123 4567) get 971 added.
+export const waDigits = (n) => String(n || "").replace(/[^\d]/g, "")
+  .replace(/^00/, "").replace(/^0(?=\d)/, "971").replace(/^9710/, "971").replace(/^(5\d{8})$/, "971$1");
 
 export function waLink(number, text) {
   const d = waDigits(number);

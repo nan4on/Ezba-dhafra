@@ -21,7 +21,12 @@ export function StoreProvider({ children }) {
   const [expenses, setExpenses] = useLocalStorage("naqa.expenses", SEED.expenses || []);
   // Worker mode entries: { id, day, time, kind: "problem" | "water" | "sent", ... }
   const [workerLog, setWorkerLog] = useLocalStorage("naqa.workerLog", []);
-  const [lang, setLang] = useLocalStorage("naqa.lang", "en"); // "en" | "ar"
+  const [savedLang, setSavedLang] = useLocalStorage("naqa.lang", "en"); // "en" | "ar"
+  // A page can show another language while it is open (the worker log opens in
+  // Arabic). It is never saved. Picking a language by hand always wins.
+  const [pageLang, setPageLang] = useState(null);
+  const lang = pageLang || savedLang;
+  const setLang = (l) => { setPageLang(null); setSavedLang(l); };
   const [theme, setTheme] = useLocalStorage("naqa.theme", "light"); // "light" | "dark"
   const [onboarded, setOnboarded] = useLocalStorage("naqa.onboarded", false);
   const [settings, setSettings] = useLocalStorage("naqa_settings", {
@@ -168,7 +173,7 @@ export function StoreProvider({ children }) {
     onboarded, setOnboarded,
     settings, setSettings, updateSettings,
     online, justReconnected,
-    lang, setLang,
+    lang, setLang, setPageLang,
     theme, setTheme, toggleTheme,
     t: (en, ar) => (lang === "ar" ? ar : en),
   };
