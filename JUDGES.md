@@ -14,7 +14,7 @@ Ezba has no custom hardware. It runs in the browser of any smartphone and can be
 
 ### Testing with camel owners
 
-Two camel owners outside the team used the live app on their own animals and sent us their results on WhatsApp. We have hidden their names and profile photos.
+Two camel owners outside the team used the live app on their own animals and sent us their results on WhatsApp.
 
 **Tester 1** runs his farm through hired workers. His camel came back Low risk, which matched: his animals were healthy. He asked for Arabic so that his workers could log daily food and water while he follows the farm from home. The worker daily log was built in response.
 
