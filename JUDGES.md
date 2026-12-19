@@ -117,6 +117,7 @@ erDiagram
     CAMEL ||--o{ VACCINE : vaccines
     CAMEL ||--o{ DAILY_CARE : "per day"
     PALM  ||--o{ GROWTH_ENTRY : growthLog
+    PALM  ||--o{ IRRIGATION : irrigationLog
     PALM  ||--o{ DAILY_CARE : "per day"
     EXPENSE }o--o| CAMEL : "linked"
     EXPENSE }o--o| PALM : "linked"
@@ -148,6 +149,28 @@ erDiagram
     DAILY_CARE {
         object water
         object food
+    }
+    VACCINE {
+        string name
+        date date
+        date next
+    }
+    WEIGHT_ENTRY {
+        date date
+        number kg
+    }
+    GROWTH_ENTRY {
+        date date
+        number height "metres"
+    }
+    IRRIGATION {
+        date date
+        number litres
+    }
+    REMINDER {
+        string title
+        datetime when
+        string linkType "camel or palm"
     }
     EXPENSE {
         date date
@@ -235,11 +258,11 @@ The palm model was trained on a small set of photos and tends to flag healthy pa
 
 ## 6. History of the work
 
-This repository started on 10 December 2026 from our earlier hackathon version of the project (https://github.com/ysfthecreator-dev/naqa-tatweer), adapted from Al Ain to Al Dhafra. Changes since then are in the commit history and in pull requests #1 to #7, each reviewed and merged by a team member.
+This repository started on 10 December 2026 from our earlier hackathon version of the project, adapted from Al Ain to Al Dhafra. Changes since then are in the commit history and in pull requests #1 to #7, each reviewed and merged by a team member.
 
 | Date | Work |
 |---|---|
-| 10 December | Adapted to Al Dhafra: Liwa weather, Arabic text, local emergency number. Deployed on Render. |
-| 15 December | New home screen, navigation and theme. Update fix for returning visitors. Online photo check and "not sure" results. Renamed to Ezba. (PR #1 to #5) |
-| 19 December | Worker daily log with WhatsApp report, built from tester feedback. README update. (PR #6 and #7) |
-| 19 December | This file, testing evidence and app screenshots. |
+| 10 Dec | Adapted to Al Dhafra: Liwa weather, Arabic text, local emergency number. Deployed on Render. |
+| 15 Dec | New home screen, navigation and theme. Update fix for returning visitors. Online photo check and "not sure" results. Renamed to Ezba. (PR #1 to #5) |
+| 19 Dec | Worker daily log with WhatsApp report, built from tester feedback. README update. (PR #6 and #7) |
+| 19 Dec | This file, testing evidence and app screenshots. |
