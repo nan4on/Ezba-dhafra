@@ -107,13 +107,19 @@ export function WorkerPage({ setup, onSetupDone }) {
   const [litres, setLitres] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Workers read Arabic first. They can still switch with the button at the top.
-  useEffect(() => { s.setLang("ar"); }, []); // eslint-disable-line
+  // Arabic first. They can still switch with the button at the top. On the
+  // owner's phone it is only for this page, so the rest of the app keeps its language.
+  useEffect(() => {
+    if (setup || settings.workerPhone) return;
+    s.setPageLang("ar");
+    return () => s.setPageLang(null);
+  }, []); // eslint-disable-line
 
   // A worker link was opened: take the owner's herd list and number.
   useEffect(() => {
     if (!setup) return;
     s.importWorkerSetup(setup);
+    s.setLang("ar");
     pushToast({ tone: "ok", en: `Set up for ${setup.farmName || "the farm"}: ${setup.camels.length} camels`, ar: `تم الإعداد لـ ${setup.farmName || "المزرعة"}: ${setup.camels.length} من الإبل` });
     onSetupDone && onSetupDone();
   }, [setup]); // eslint-disable-line
