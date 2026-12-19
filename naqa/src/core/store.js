@@ -5,6 +5,7 @@ import { html, createContext, useContext, useState, useEffect, useCallback } fro
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { SEED } from "../utils/seed.js";
 import { todayISO, uid } from "../utils/helpers.js";
+import { minimalCamel } from "../utils/workerLink.js";
 
 const StoreContext = createContext(null);
 
@@ -18,6 +19,8 @@ export function StoreProvider({ children }) {
   const [reminders, setReminders] = useLocalStorage("naqa.reminders", SEED.reminders || []);
   const [contacts, setContacts] = useLocalStorage("naqa.contacts", SEED.contacts || []);
   const [expenses, setExpenses] = useLocalStorage("naqa.expenses", SEED.expenses || []);
+  // Worker mode entries: { id, day, time, kind: "problem" | "water" | "sent", ... }
+  const [workerLog, setWorkerLog] = useLocalStorage("naqa.workerLog", []);
   const [lang, setLang] = useLocalStorage("naqa.lang", "en"); // "en" | "ar"
   const [theme, setTheme] = useLocalStorage("naqa.theme", "light"); // "light" | "dark"
   const [onboarded, setOnboarded] = useLocalStorage("naqa.onboarded", false);
@@ -123,6 +126,26 @@ export function StoreProvider({ children }) {
   const addExpense = (e) => setExpenses((list) => [{ id: uid("exp"), ...e }, ...list]);
   const removeExpense = (id) => setExpenses((list) => list.filter((e) => e.id !== id));
 
+  // --- Worker mode ---
+  // Only the 20 newest problem photos are kept, so the phone's storage never fills up.
+  const addWorkerEntry = (e) => setWorkerLog((list) => {
+    const next = [{ id: uid("wk"), day: todayISO(), time: new Date().toISOString(), ...e }, ...list].slice(0, 300);
+    let photos = 0;
+    return next.map((x) => (x.photo && ++photos > 20 ? { ...x, photo: "" } : x));
+  });
+  const removeWorkerEntry = (id) => setWorkerLog((list) => list.filter((e) => e.id !== id));
+  // From a worker link: the owner's herd list and number. On a fresh phone the
+  // demo camels are replaced; otherwise camels not already here are added.
+  const importWorkerSetup = ({ camels: list, owner, farmName }) => {
+    setCamels((cur) => {
+      const demo = cur.every((c) => String(c.id).startsWith("camel_seed_"));
+      const base = demo ? [] : cur;
+      const have = new Set(base.map((c) => c.id));
+      return [...base, ...list.filter((c) => !have.has(c.id)).map(minimalCamel)];
+    });
+    setSettings((st) => ({ ...st, workerPhone: true, ...(owner ? { ownerNumber: owner } : {}), ...(farmName ? { farmName } : {}) }));
+  };
+
   // --- Toasts ---
   const pushToast = useCallback((toast) => {
     const id = uid("toast");
@@ -139,6 +162,7 @@ export function StoreProvider({ children }) {
     reminders, addReminder, removeReminder, updateReminder, syncReminders,
     contacts, addContact, updateContact, removeContact,
     expenses, addExpense, removeExpense,
+    workerLog, addWorkerEntry, removeWorkerEntry, importWorkerSetup,
     toasts, pushToast, dismissToast,
     doneJobs, setDoneJobs,
     onboarded, setOnboarded,
